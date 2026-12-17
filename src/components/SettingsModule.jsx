@@ -170,7 +170,7 @@ export default function SettingsModule({
               và đăng nhập bằng Gmail.
             </li>
             <li>
-              Bấm nút <strong>Create API key</strong> → bấm Copy đoạn mã (bắt đầu bằng <code>AIza...</code>).
+              Bấm nút <strong>Create API key</strong> → bấm Copy đoạn mã (bắt đầu bằng <code>AIza...</code> hoặc <code>AQ...</code>).
             </li>
             <li>Dán vào ô bên dưới rồi bấm <strong>Lưu &amp; Kiểm tra kết nối</strong> (máy tự nhớ cho các lần sau).</li>
             <li>
@@ -188,7 +188,7 @@ export default function SettingsModule({
                   type={showKey ? 'text' : 'password'}
                   value={apiKey}
                   onChange={(e) => setApiKey(e.target.value)}
-                  placeholder="Dán Gemini API Key của bạn vào đây (AIza...)"
+                  placeholder="Dán Gemini API Key của bạn vào đây (AIza... hoặc AQ...)"
                   className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 pr-10 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
                 />
                 <button
@@ -210,9 +210,10 @@ export default function SettingsModule({
               onChange={(e) => setModel(e.target.value)}
               className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-blue-500 focus:outline-none"
             >
-              <option value="gemini-4-hydrogen">gemini-4-hydrogen (Khuyên dùng - Nhanh, cân bằng)</option>
-              <option value="gemini-4-neon">gemini-4-neon (Giải thích chi tiết, thông minh cao)</option>
-              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Siêu nhanh, tiết kiệm)</option>
+              <option value="gemini-4-hydrogen">gemini-4-hydrogen (Khuyên dùng - Miễn phí, cân bằng)</option>
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Miễn phí - Siêu nhanh, ít quá tải)</option>
+              <option value="gemini-3.8-flash">gemini-3.8-flash (Miễn phí - Thông minh, ổn định)</option>
+              <option value="gemini-4-neon">gemini-4-neon (Gói trả phí - Giải thích chuyên sâu)</option>
             </select>
           </div>
 

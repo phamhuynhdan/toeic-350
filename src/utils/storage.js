@@ -2,8 +2,9 @@ export const STORAGE_KEY = 'toeic350_app_state_v1';
 
 export const ALLOWED_GEMINI_MODELS = [
   'gemini-4-hydrogen',
-  'gemini-4-neon',
   'gemini-3.5-flash-lite',
+  'gemini-3.8-flash',
+  'gemini-4-neon',
 ];
 
 export function extractShareSettingsFromHash(hashString) {
