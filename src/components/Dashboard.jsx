@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import roadmapData from '../data/roadmap.json';
 import { downloadICS } from '../utils/ics';
-import { calculateEstimatedScore, getTodayKey } from '../utils/storage';
+import { calculateEstimatedScore, getActiveStreakCount, getTodayKey } from '../utils/storage';
 
 const AREA_ICONS = {
   vocab: BookOpen,
@@ -47,12 +47,14 @@ export default function Dashboard({
   onSelectWeek,
   onLogMinutes,
   onUpdateReminder,
+  onSendNotification,
   totalVocabCount,
   totalGrammarCount,
   totalListeningCount,
 }) {
   const [notifMsg, setNotifMsg] = useState('');
   const todayKey = getTodayKey();
+  const displayStreak = getActiveStreakCount(appState.streak, todayKey);
   const todayLog = appState.dailyLog[todayKey] || {
     vocabMinutes: 0,
     grammarMinutes: 0,
@@ -65,13 +67,11 @@ export default function Dashboard({
     listening: todayLog.listeningMinutes || 0,
   };
 
-  const totalTodayMinutes = Math.min(45, areaMinutes.vocab) + 0;
   const rawTotalMinutes = areaMinutes.vocab + areaMinutes.grammar + areaMinutes.listening;
   const cappedGoalMinutes =
     Math.min(15, areaMinutes.vocab) +
     Math.min(15, areaMinutes.grammar) +
     Math.min(15, areaMinutes.listening);
-  void totalTodayMinutes;
 
   const estimatedScore = calculateEstimatedScore(
     appState,
@@ -109,17 +109,21 @@ export default function Dashboard({
     setNotifMsg(`Đã bật nhắc học hằng ngày lúc ${appState.reminder.time}.`);
   };
 
-  const handleTestNotification = () => {
+  const handleTestNotification = async () => {
     if (typeof window === 'undefined' || !('Notification' in window)) {
       setNotifMsg('Trình duyệt không hỗ trợ Notification.');
       return;
     }
     if (Notification.permission === 'granted') {
-      new Notification('Nhắc học TOEIC 350', {
-        body: 'Đến giờ hoàn thành mục tiêu 45 phút hôm nay rồi (15p Từ vựng + 15p Ngữ pháp + 15p Nghe)!',
-        icon: './icons/icon-192.png',
-      });
-      setNotifMsg('Đã gửi thông báo thử nghiệm!');
+      const ok = await onSendNotification?.(
+        'Nhắc học TOEIC 350',
+        'Đến giờ hoàn thành mục tiêu 45 phút hôm nay rồi (15p Từ vựng + 15p Ngữ pháp + 15p Nghe)!'
+      );
+      setNotifMsg(
+        ok
+          ? 'Đã gửi thông báo thử nghiệm!'
+          : 'Trình duyệt di động không hỗ trợ bắn thông báo trực tiếp. Hãy dùng nút Xuất lịch .ics bên cạnh nhé.'
+      );
     } else {
       setNotifMsg('Hãy bật "Thông báo trên trình duyệt" trước khi thử.');
     }
@@ -173,13 +177,15 @@ export default function Dashboard({
             </span>
           </div>
           <div className="my-3">
-            <span className="text-4xl font-bold text-amber-600">{appState.streak.count}</span>
+            <span className="text-4xl font-bold text-amber-600">{displayStreak}</span>
             <span className="ml-2 text-sm font-medium text-amber-800">ngày</span>
           </div>
           <p className="text-xs text-amber-800/80">
             {appState.streak.lastStudyDate === todayKey
               ? 'Tuyệt vời! Hôm nay bạn đã duy trì chuỗi học.'
-              : 'Hãy học ít nhất 1 thẻ từ, 1 câu ngữ pháp hoặc 1 câu nghe để giữ chuỗi hôm nay.'}
+              : displayStreak > 0
+                ? 'Học ít nhất 1 thẻ từ, 1 câu ngữ pháp hoặc 1 câu nghe để giữ chuỗi hôm nay.'
+                : 'Bắt đầu học 1 thẻ từ, 1 câu ngữ pháp hoặc 1 câu nghe để mở chuỗi ngày mới!'}
           </p>
         </div>
       </div>

@@ -1,5 +1,12 @@
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+function startOfLocalDay(ts, addDays = 0) {
+  const d = new Date(ts);
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() + addDays);
+  return d.getTime();
+}
+
 export function rateCard(prevRecord, rating, now = Date.now()) {
   const prevReps = prevRecord?.reps || 0;
   const prevInterval = prevRecord?.intervalDays || 0;
@@ -24,7 +31,7 @@ export function rateCard(prevRecord, rating, now = Date.now()) {
       ease: Math.max(1.3, Number((prevEase - 0.1).toFixed(2))),
       status: 'learning',
       lastReviewedAt: now,
-      nextReviewAt: now + intervalDays * DAY_MS,
+      nextReviewAt: startOfLocalDay(now, intervalDays),
     };
   }
 
@@ -41,7 +48,7 @@ export function rateCard(prevRecord, rating, now = Date.now()) {
     ease: Math.min(2.8, Number((prevEase + 0.1).toFixed(2))),
     status: reps >= 2 ? 'mastered' : 'learning',
     lastReviewedAt: now,
-    nextReviewAt: now + intervalDays * DAY_MS,
+    nextReviewAt: startOfLocalDay(now, intervalDays),
   };
 }
 

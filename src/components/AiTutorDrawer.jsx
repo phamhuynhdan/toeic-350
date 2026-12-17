@@ -65,7 +65,7 @@ export default function AiTutorDrawer({
   onGoToSettings,
 }) {
   const [input, setInput] = useState('');
-  const [savedNoteIdx, setSavedNoteIdx] = useState({});
+  const [savedNoteIds, setSavedNoteIds] = useState({});
   const [flashcardFormIdx, setFlashcardFormIdx] = useState(null);
   const [fcWord, setFcWord] = useState('');
   const [fcMeaning, setFcMeaning] = useState('');
@@ -73,6 +73,25 @@ export default function AiTutorDrawer({
   const [fcSavedOk, setFcSavedOk] = useState(false);
 
   const endRef = useRef(null);
+  const firstMsgId = messages[0]?.id || null;
+
+  useEffect(() => {
+    setFlashcardFormIdx(null);
+    if (messages.length === 0) {
+      setSavedNoteIds({});
+    }
+  }, [messages.length, firstMsgId]);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
 
   useEffect(() => {
     if (isOpen) {
@@ -112,12 +131,21 @@ export default function AiTutorDrawer({
   };
 
   return (
-    <aside
-      aria-label="Hỏi Gia sư AI"
-      className={`fixed top-0 right-0 z-40 flex h-full w-full flex-col border-l border-slate-200 bg-white shadow-2xl transition-transform duration-300 sm:w-[360px] xl:w-[400px] ${
-        isOpen ? 'translate-x-0' : 'translate-x-full pointer-events-none'
-      }`}
-    >
+    <>
+      {isOpen && (
+        <div
+          aria-hidden="true"
+          onClick={onClose}
+          className="fixed inset-0 z-30 bg-slate-900/30 lg:hidden"
+        />
+      )}
+      <aside
+        aria-label="Hỏi Gia sư AI"
+        inert={!isOpen || undefined}
+        className={`fixed top-0 right-0 z-40 flex h-full w-full flex-col border-l border-slate-200 bg-white shadow-2xl transition-transform duration-300 sm:w-[360px] xl:w-[400px] ${
+          isOpen ? 'translate-x-0' : 'translate-x-full pointer-events-none'
+        }`}
+      >
       {/* Drawer Header */}
       <div className="flex items-center justify-between border-b border-slate-200 bg-gradient-to-r from-indigo-600 to-blue-600 px-4 py-3.5 text-white">
         <div className="flex items-center gap-2">
@@ -189,101 +217,114 @@ export default function AiTutorDrawer({
             </ul>
           </div>
         ) : (
-          messages.map((m, idx) => (
-            <div key={idx} className={`flex flex-col ${m.role === 'user' ? 'items-end' : 'items-start'}`}>
-              <div
-                className={`max-w-[92%] rounded-2xl px-3.5 py-2.5 text-sm ${
-                  m.role === 'user'
-                    ? 'bg-blue-600 text-white'
-                    : 'border border-slate-200 bg-slate-50 text-slate-800'
-                }`}
-              >
-                {m.role === 'user' ? (
-                  <p className="whitespace-pre-wrap text-xs sm:text-sm">{m.text}</p>
-                ) : (
-                  <FormattedAiText text={m.text} />
-                )}
-              </div>
-
-              {m.role === 'model' && (
-                <div className="mt-1.5 flex flex-wrap gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onSaveNotebook(m.text, contextLabel || 'Ghi chú AI');
-                      setSavedNoteIdx((prev) => ({ ...prev, [idx]: true }));
-                    }}
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-50"
-                  >
-                    {savedNoteIdx[idx] ? (
-                      <>
-                        <Check className="h-3 w-3 text-emerald-600" /> Đã lưu vào Sổ tay
-                      </>
-                    ) : (
-                      <>
-                        <BookmarkPlus className="h-3 w-3 text-blue-600" /> Lưu vào Sổ tay
-                      </>
-                    )}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => openFlashcardSaver(idx)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-50"
-                  >
-                    <Layers className="h-3 w-3 text-indigo-600" /> Lưu thành Flashcard
-                  </button>
-                </div>
-              )}
-
-              {flashcardFormIdx === idx && (
-                <form
-                  onSubmit={submitFlashcard}
-                  className="mt-2 w-full rounded-xl border border-indigo-200 bg-indigo-50/60 p-3 text-xs"
+          messages.map((m, idx) => {
+            const msgKey = m.id || idx;
+            const isNoteSaved = Boolean(savedNoteIds[msgKey]);
+            return (
+              <div key={msgKey} className={`flex flex-col ${m.role === 'user' ? 'items-end' : 'items-start'}`}>
+                <div
+                  className={`max-w-[92%] rounded-2xl px-3.5 py-2.5 text-sm ${
+                    m.role === 'user'
+                      ? 'bg-blue-600 text-white'
+                      : 'border border-slate-200 bg-slate-50 text-slate-800'
+                  }`}
                 >
-                  <div className="font-bold text-indigo-900">Tạo Flashcard mới từ giải thích này</div>
-                  <input
-                    type="text"
-                    required
-                    value={fcWord}
-                    onChange={(e) => setFcWord(e.target.value)}
-                    placeholder="Từ/cụm tiếng Anh (vd: deadline)"
-                    className="mt-2 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5"
-                  />
-                  <input
-                    type="text"
-                    required
-                    value={fcMeaning}
-                    onChange={(e) => setFcMeaning(e.target.value)}
-                    placeholder="Nghĩa tiếng Việt (vd: hạn chót)"
-                    className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5"
-                  />
-                  <input
-                    type="text"
-                    value={fcExample}
-                    onChange={(e) => setFcExample(e.target.value)}
-                    placeholder="Câu ví dụ ngắn (tùy chọn)"
-                    className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5"
-                  />
-                  <div className="mt-2 flex items-center justify-end gap-2">
+                  {m.role === 'user' ? (
+                    <p className="whitespace-pre-wrap text-xs sm:text-sm">{m.text}</p>
+                  ) : (
+                    <>
+                      {m.fallbackModel && (
+                        <div className="mb-1.5 text-[11px] font-medium text-indigo-600">
+                          Đang dùng dự phòng: {m.fallbackModel}
+                        </div>
+                      )}
+                      <FormattedAiText text={m.text} />
+                    </>
+                  )}
+                </div>
+
+                {m.role === 'model' && (
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
                     <button
                       type="button"
-                      onClick={() => setFlashcardFormIdx(null)}
-                      className="rounded-lg px-2.5 py-1 font-medium text-slate-600 hover:bg-white"
+                      disabled={isNoteSaved}
+                      onClick={() => {
+                        if (isNoteSaved) return;
+                        onSaveNotebook(m.text, contextLabel || 'Ghi chú AI');
+                        setSavedNoteIds((prev) => ({ ...prev, [msgKey]: true }));
+                      }}
+                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 disabled:cursor-default disabled:border-emerald-200 disabled:bg-emerald-50/60 disabled:text-emerald-700"
                     >
-                      Hủy
+                      {isNoteSaved ? (
+                        <>
+                          <Check className="h-3 w-3 text-emerald-600" /> Đã lưu vào Sổ tay
+                        </>
+                      ) : (
+                        <>
+                          <BookmarkPlus className="h-3 w-3 text-blue-600" /> Lưu vào Sổ tay
+                        </>
+                      )}
                     </button>
+
                     <button
-                      type="submit"
-                      className="rounded-lg bg-indigo-600 px-3 py-1 font-semibold text-white hover:bg-indigo-700"
+                      type="button"
+                      onClick={() => openFlashcardSaver(idx)}
+                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-50"
                     >
-                      {fcSavedOk ? 'Đã lưu!' : 'Lưu thẻ'}
+                      <Layers className="h-3 w-3 text-indigo-600" /> Lưu thành Flashcard
                     </button>
                   </div>
-                </form>
-              )}
-            </div>
-          ))
+                )}
+
+                {flashcardFormIdx === idx && (
+                  <form
+                    onSubmit={submitFlashcard}
+                    className="mt-2 w-full rounded-xl border border-indigo-200 bg-indigo-50/60 p-3 text-xs"
+                  >
+                    <div className="font-bold text-indigo-900">Tạo Flashcard mới từ giải thích này</div>
+                    <input
+                      type="text"
+                      required
+                      value={fcWord}
+                      onChange={(e) => setFcWord(e.target.value)}
+                      placeholder="Từ/cụm tiếng Anh (vd: deadline)"
+                      className="mt-2 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5"
+                    />
+                    <input
+                      type="text"
+                      required
+                      value={fcMeaning}
+                      onChange={(e) => setFcMeaning(e.target.value)}
+                      placeholder="Nghĩa tiếng Việt (vd: hạn chót)"
+                      className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5"
+                    />
+                    <input
+                      type="text"
+                      value={fcExample}
+                      onChange={(e) => setFcExample(e.target.value)}
+                      placeholder="Câu ví dụ ngắn (tùy chọn)"
+                      className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5"
+                    />
+                    <div className="mt-2 flex items-center justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setFlashcardFormIdx(null)}
+                        className="rounded-lg px-2.5 py-1 font-medium text-slate-600 hover:bg-white"
+                      >
+                        Hủy
+                      </button>
+                      <button
+                        type="submit"
+                        className="rounded-lg bg-indigo-600 px-3 py-1 font-semibold text-white hover:bg-indigo-700"
+                      >
+                        {fcSavedOk ? 'Đã lưu!' : 'Lưu thẻ'}
+                      </button>
+                    </div>
+                  </form>
+                )}
+              </div>
+            );
+          })
         )}
 
         {isLoading && (
@@ -322,5 +363,6 @@ export default function AiTutorDrawer({
         </div>
       </form>
     </aside>
+    </>
   );
 }

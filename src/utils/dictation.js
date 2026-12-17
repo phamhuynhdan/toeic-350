@@ -1,15 +1,16 @@
 export function normalizeWord(word) {
   return String(word || '')
+    .replace(/\u2019/g, "'")
     .toLowerCase()
-    .replace(/^[^a-z0-9']+|[^a-z0-9']+$/gi, '')
-    .replace(/\u2019/g, "'");
+    .replace(/\./g, '')
+    .replace(/^[^a-z0-9']+|[^a-z0-9']+$/gi, '');
 }
 
 function tokenizeWords(text) {
   return String(text || '')
     .trim()
     .split(/\s+/)
-    .filter(Boolean);
+    .filter((w) => w && normalizeWord(w) !== '');
 }
 
 export function compareDictation(expectedText, userInput) {

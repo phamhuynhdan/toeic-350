@@ -9,15 +9,24 @@ function formatLocalStamp(date) {
   );
 }
 
+function formatUtcStamp(date) {
+  return (
+    `${date.getUTCFullYear()}${pad2(date.getUTCMonth() + 1)}${pad2(date.getUTCDate())}` +
+    `T${pad2(date.getUTCHours())}${pad2(date.getUTCMinutes())}${pad2(date.getUTCSeconds())}Z`
+  );
+}
+
 export function generateDailyReminderICS(timeStr = '20:00') {
   const [hhRaw, mmRaw] = String(timeStr || '20:00').split(':');
-  const hour = Math.min(23, Math.max(0, Number(hhRaw) || 20));
-  const minute = Math.min(59, Math.max(0, Number(mmRaw) || 0));
+  const parsedHour = Number(hhRaw);
+  const parsedMinute = Number(mmRaw);
+  const hour = Number.isFinite(parsedHour) ? Math.min(23, Math.max(0, Math.trunc(parsedHour))) : 20;
+  const minute = Number.isFinite(parsedMinute) ? Math.min(59, Math.max(0, Math.trunc(parsedMinute))) : 0;
 
   const start = new Date();
   start.setHours(hour, minute, 0, 0);
 
-  const nowStamp = formatLocalStamp(new Date());
+  const nowStamp = formatUtcStamp(new Date());
   const startStamp = formatLocalStamp(start);
 
   const lines = [
@@ -27,7 +36,7 @@ export function generateDailyReminderICS(timeStr = '20:00') {
     'CALSCALE:GREGORIAN',
     'BEGIN:VEVENT',
     `UID:toeic-350-daily-${hour}-${minute}@toeic350.local`,
-    `DTSTAMP:${nowStamp}Z`,
+    `DTSTAMP:${nowStamp}`,
     `DTSTART:${startStamp}`,
     'DURATION:PT45M',
     'RRULE:FREQ=DAILY',
@@ -55,5 +64,5 @@ export function downloadICS(timeStr = '20:00') {
   document.body.appendChild(a);
   a.click();
   a.remove();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

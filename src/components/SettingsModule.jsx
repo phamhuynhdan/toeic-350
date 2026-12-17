@@ -13,12 +13,22 @@ import {
   ExternalLink,
   Link2,
   Check,
+  Share2,
 } from 'lucide-react';
 import { testGeminiConnection } from '../utils/gemini';
-import { buildShareKeyUrl, exportBackupJson, validateBackupData } from '../utils/storage';
+import {
+  GEMINI_MODELS,
+  buildShareKeyUrl,
+  copyTextToClipboard,
+  exportBackupJson,
+  exportContentPackJson,
+  mergeContentPack,
+  validateBackupData,
+} from '../utils/storage';
 
 export default function SettingsModule({
   appState,
+  allSeedData,
   onSaveSettings,
   onRestoreState,
   onResetProgress,
@@ -31,6 +41,7 @@ export default function SettingsModule({
   const [testResult, setTestResult] = useState(null);
   const [shareCopied, setShareCopied] = useState(false);
   const [shareFeedback, setShareFeedback] = useState(null);
+  const [packFeedback, setPackFeedback] = useState(null);
   const [restoreFeedback, setRestoreFeedback] = useState(null);
 
   useEffect(() => {
@@ -77,28 +88,15 @@ export default function SettingsModule({
     onSaveSettings({ geminiApiKey: cleanKey, geminiModel: model });
     const url = buildShareKeyUrl(cleanKey, model);
 
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(url);
-      } else {
-        const textarea = document.createElement('textarea');
-        textarea.value = url;
-        textarea.setAttribute('readonly', '');
-        textarea.style.position = 'fixed';
-        textarea.style.opacity = '0';
-        document.body.appendChild(textarea);
-        textarea.select();
-        const ok = document.execCommand('copy');
-        textarea.remove();
-        if (!ok) throw new Error('Clipboard copy failed');
-      }
+    const ok = await copyTextToClipboard(url);
+    if (ok) {
       setShareCopied(true);
       setShareFeedback({
         ok: true,
         message:
           'Đã copy link chia sẻ! Gửi riêng qua Zalo/Messenger cho bạn của bạn — bấm vào link là tự lưu key (không đăng link này công khai).',
       });
-    } catch {
+    } else {
       setShareFeedback({
         ok: false,
         message:
@@ -106,6 +104,38 @@ export default function SettingsModule({
       });
     }
   };
+
+  const handleImportContentPack = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      const res = mergeContentPack(appState, parsed, allSeedData);
+      if (!res.ok) {
+        setPackFeedback({ ok: false, message: res.error });
+      } else {
+        onRestoreState(res.state);
+        const { vocab, grammar, listening } = res.added;
+        const totalAdded = vocab + grammar + listening;
+        setPackFeedback({
+          ok: true,
+          message:
+            totalAdded > 0
+              ? `Đã gộp thêm ${vocab} từ vựng, ${grammar} câu Part 5, ${listening} câu nghe (giữ nguyên toàn bộ tiến độ của bạn)${res.skipped ? `, bỏ qua ${res.skipped} mục trùng` : ''}.`
+              : 'Tất cả đề trong file này đều đã có sẵn trên máy của bạn.',
+        });
+      }
+    } catch {
+      setPackFeedback({ ok: false, message: 'File bộ đề không phải JSON hợp lệ.' });
+    }
+    e.target.value = '';
+  };
+
+  const customVocabCount = (appState.vocab.customItems || []).length;
+  const customGrammarCount = (appState.grammar.customQuestions || []).length;
+  const customListeningCount = (appState.listening.customItems || []).length;
+  const totalCustomCount = customVocabCount + customGrammarCount + customListeningCount;
 
   const handleImportBackup = async (e) => {
     const file = e.target.files?.[0];
@@ -210,10 +240,11 @@ export default function SettingsModule({
               onChange={(e) => setModel(e.target.value)}
               className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-blue-500 focus:outline-none"
             >
-              <option value="gemini-4-hydrogen">gemini-4-hydrogen (Khuyên dùng - Miễn phí, cân bằng)</option>
-              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Miễn phí - Siêu nhanh, ít quá tải)</option>
-              <option value="gemini-3.8-flash">gemini-3.8-flash (Miễn phí - Thông minh, ổn định)</option>
-              <option value="gemini-4-neon">gemini-4-neon (Gói trả phí - Giải thích chuyên sâu)</option>
+              {GEMINI_MODELS.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.label}
+                </option>
+              ))}
             </select>
           </div>
 
@@ -272,6 +303,48 @@ export default function SettingsModule({
               <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
             )}
             <span>{testResult.message}</span>
+          </div>
+        )}
+      </div>
+
+      {/* Share Custom Content Pack Between 2 Devices */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="flex items-center gap-2">
+          <Share2 className="h-5 w-5 text-blue-600" />
+          <h3 className="text-base font-bold text-slate-900 sm:text-lg">
+            Chia sẻ bộ đề tự thêm (cho 2 máy khác nhau)
+          </h3>
+        </div>
+        <p className="mt-1 text-sm text-slate-500">
+          Xuất riêng phần từ vựng, câu Part 5 và câu nghe bạn đã nạp thêm để gửi qua Zalo/Messenger cho bạn học cùng nạp — <strong>không ghi đè tiến độ học hay API Key</strong> của người nhận.
+        </p>
+        <p className="mt-1.5 text-xs font-medium text-slate-600">
+          Hiện có trên máy: <strong>{customVocabCount}</strong> từ vựng • <strong>{customGrammarCount}</strong> câu Part 5 • <strong>{customListeningCount}</strong> câu nghe tự nạp.
+        </p>
+
+        <div className="mt-4 flex flex-wrap gap-3">
+          <button
+            type="button"
+            disabled={totalCustomCount === 0}
+            onClick={() => exportContentPackJson(appState)}
+            className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Download className="h-4 w-4" /> Xuất bộ đề gửi bạn (.json)
+          </button>
+
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+            <Upload className="h-4 w-4" /> Nhập bộ đề từ bạn (.json)
+            <input type="file" accept=".json,application/json" onChange={handleImportContentPack} className="hidden" />
+          </label>
+        </div>
+
+        {packFeedback && (
+          <div
+            className={`mt-3 rounded-xl p-3 text-xs font-medium sm:text-sm ${
+              packFeedback.ok ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800'
+            }`}
+          >
+            {packFeedback.message}
           </div>
         )}
       </div>

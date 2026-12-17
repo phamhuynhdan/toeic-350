@@ -1,4 +1,12 @@
-import { GoogleGenAI } from '@google/genai';
+import { GEMINI_MODELS } from './storage';
+
+let genAiClassPromise = null;
+async function getGoogleGenAI() {
+  if (!genAiClassPromise) {
+    genAiClassPromise = import('@google/genai').then((m) => m.GoogleGenAI);
+  }
+  return genAiClassPromise;
+}
 
 export const TOEIC_TUTOR_SYSTEM_PROMPT = `Bạn là gia sư TOEIC cực kỳ kiên nhẫn, chuyên dạy người mất gốc từ con số 0 lên mục tiêu 350 điểm (chỉ thi 2 kỹ năng Nghe - Đọc).
 Nguyên tắc bắt buộc:
@@ -11,11 +19,7 @@ Nguyên tắc bắt buộc:
 (3) Tại sao đáp án đã chọn bị sai
 (4) Mẹo nhớ nhanh 1 dòng + 1 ví dụ ngắn tương tự.`;
 
-const FREE_TIER_FALLBACK_MODELS = [
-  'gemini-3.5-flash-lite',
-  'gemini-3.8-flash',
-  'gemini-4-hydrogen',
-];
+const FREE_TIER_FALLBACK_MODELS = GEMINI_MODELS.filter((m) => m.freeTier).map((m) => m.id);
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -25,44 +29,64 @@ function isTransientOverloadError(error) {
   if (error?.status === 500 || error?.status === 503 || error?.status === 504) {
     return true;
   }
-  const lower = String(error?.message || error || '').toLowerCase();
-  return (
-    lower.includes('503') ||
-    lower.includes('service_unavailable') ||
-    lower.includes('unavailable') ||
-    lower.includes('high demand') ||
-    lower.includes('overloaded') ||
-    lower.includes('500') ||
-    lower.includes('504') ||
-    lower.includes('deadline_exceeded')
-  );
+  const msg = String(error?.message || error || '');
+  return /\b(500|503|504)\b|service_unavailable|unavailable|high demand|overloaded|deadline_exceeded/i.test(msg);
 }
 
 function isModelNotFoundError(error) {
   if (error?.status === 404) return true;
-  const lower = String(error?.message || error || '').toLowerCase();
-  return lower.includes('404') || lower.includes('model_not_found');
+  const msg = String(error?.message || error || '');
+  return /\b404\b|model_not_found/i.test(msg);
+}
+
+function isQuotaError(error) {
+  if (error?.status === 429) return true;
+  const msg = String(error?.message || error || '');
+  return /\b429\b|quota|resource_exhausted/i.test(msg);
+}
+
+function isTimeoutError(error) {
+  if (error?.name === 'AbortError') return true;
+  const msg = String(error?.message || error || '');
+  return /timeout|timed out|aborted/i.test(msg);
 }
 
 function formatGeminiError(error) {
   const msg = String(error?.message || error || '');
-  const lower = msg.toLowerCase();
-  if (lower.includes('api_key_invalid') || lower.includes('api key not valid') || lower.includes('401') || lower.includes('403')) {
+  if (
+    error?.status === 401 ||
+    error?.status === 403 ||
+    /api_key_invalid|api key not valid|\b(401|403)\b/i.test(msg)
+  ) {
     return 'API Key không hợp lệ hoặc đã bị thu hồi. Hãy kiểm tra lại trong mục Cài đặt.';
   }
-  if (lower.includes('402') || lower.includes('payment_required')) {
+  if (error?.status === 402 || /\b402\b|payment_required/i.test(msg)) {
     return 'Model này yêu cầu gói trả phí hoặc đã hết hạn mức. Hãy chọn model miễn phí (gemini-4-hydrogen hoặc gemini-3.5-flash-lite) trong mục Cài đặt.';
   }
-  if (lower.includes('429') || lower.includes('quota') || lower.includes('resource_exhausted')) {
+  if (isQuotaError(error)) {
     return 'API Key đã chạm giới hạn lượt dùng miễn phí tạm thời. Vui lòng đợi 1 phút rồi thử lại.';
   }
   if (isTransientOverloadError(error)) {
     return 'Máy chủ Gemini đang tạm thời quá tải (lỗi 503 từ Google, không phải lỗi API Key của bạn). Vui lòng đợi vài giây rồi thử lại, hoặc chuyển Model sang gemini-3.5-flash-lite.';
   }
-  if (lower.includes('failed to fetch') || lower.includes('network')) {
+  if (isTimeoutError(error)) {
+    return 'Kết nối tới Gemini quá thời gian chờ. Vui lòng thử lại nhé.';
+  }
+  if (/failed to fetch|network/i.test(msg)) {
     return 'Không thể kết nối mạng tới máy chủ Gemini. Hãy kiểm tra kết nối Internet của bạn.';
   }
   return `Lỗi kết nối Gia sư AI: ${msg || 'Không xác định'}`;
+}
+
+function buildContextualFallbackInput(history, latestInput) {
+  if (!Array.isArray(history) || history.length === 0) {
+    return latestInput;
+  }
+  const recent = history
+    .slice(-6)
+    .map((m) => `${m.role === 'user' ? 'Học viên' : 'Gia sư'}: ${String(m.text || '').slice(0, 600)}`)
+    .join('\n\n');
+  return `Ngữ cảnh cuộc trò chuyện trước đó:\n${recent}\n\nCâu hỏi tiếp theo của học viên:\n${latestInput}`;
 }
 
 export async function askGeminiTutor({
@@ -70,25 +94,27 @@ export async function askGeminiTutor({
   model = 'gemini-4-hydrogen',
   input,
   previousInteractionId = null,
+  history = [],
 }) {
   const cleanKey = String(apiKey || '').trim();
   if (!cleanKey) {
     throw new Error('Bạn chưa nhập Gemini API Key. Hãy vào mục Cài đặt để dán API Key trước nhé.');
   }
 
+  const GoogleGenAI = await getGoogleGenAI();
   const ai = new GoogleGenAI({ apiKey: cleanKey });
   const candidateModels = [model, ...FREE_TIER_FALLBACK_MODELS.filter((m) => m !== model)];
 
-  const callModel = async (candidateModel, usePrevId) => {
+  const callModel = async (candidateModel, usePrevId, promptInput) => {
     const params = {
       model: candidateModel,
-      input,
+      input: promptInput,
       system_instruction: TOEIC_TUTOR_SYSTEM_PROMPT,
     };
     if (usePrevId && previousInteractionId) {
       params.previous_interaction_id = previousInteractionId;
     }
-    const interaction = await ai.interactions.create(params);
+    const interaction = await ai.interactions.create(params, { timeout_ms: 45_000 });
     const text = interaction?.output_text;
     if (!text) {
       throw new Error('AI chưa trả về nội dung. Bạn thử hỏi lại ngắn gọn hơn nhé.');
@@ -102,25 +128,36 @@ export async function askGeminiTutor({
   let primaryError = null;
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      const res = await callModel(model, true);
+      const res = await callModel(model, true, input);
       return { ...res, usedModel: model, fellBack: false };
     } catch (err) {
-      if (!isTransientOverloadError(err)) {
+      primaryError = err;
+      const shouldRetry = isTransientOverloadError(err) || isTimeoutError(err);
+      const shouldFallback = shouldRetry || isModelNotFoundError(err) || isQuotaError(err);
+      if (!shouldFallback) {
         throw new Error(formatGeminiError(err));
       }
-      primaryError = err;
+      if (!shouldRetry) {
+        break;
+      }
       if (attempt === 0) {
         await sleep(1200);
       }
     }
   }
 
+  const fallbackInput = buildContextualFallbackInput(history, input);
   for (const fallbackModel of candidateModels.slice(1)) {
     try {
-      const res = await callModel(fallbackModel, false);
+      const res = await callModel(fallbackModel, false, fallbackInput);
       return { ...res, usedModel: fallbackModel, fellBack: true };
     } catch (err) {
-      if (isTransientOverloadError(err) || isModelNotFoundError(err)) {
+      const canSkip =
+        isTransientOverloadError(err) ||
+        isTimeoutError(err) ||
+        isModelNotFoundError(err) ||
+        isQuotaError(err);
+      if (canSkip) {
         continue;
       }
       throw new Error(formatGeminiError(err));

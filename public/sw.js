@@ -1,4 +1,4 @@
-const CACHE_NAME = 'toeic-350-v3';
+const CACHE_NAME = 'toeic-350-v4';
 const PRECACHE_URLS = ['./', './manifest.json', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -17,10 +17,67 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
+async function handleAudioRequest(request, url) {
+  const cache = await caches.open(CACHE_NAME);
+  const cacheKey = new Request(url.href);
+  let baseRes = await cache.match(cacheKey);
+
+  if (!baseRes) {
+    try {
+      const netRes = await fetch(url.href);
+      if (netRes && netRes.status === 200 && netRes.type === 'basic') {
+        await cache.put(cacheKey, netRes.clone());
+        baseRes = netRes;
+      } else {
+        return netRes;
+      }
+    } catch {
+      return Response.error();
+    }
+  }
+
+  const rangeHeader = request.headers.get('range');
+  if (!rangeHeader) {
+    return baseRes;
+  }
+
+  const match = /bytes=(\d*)-(\d*)/i.exec(rangeHeader);
+  if (!match) {
+    return baseRes;
+  }
+
+  const buf = await baseRes.arrayBuffer();
+  const total = buf.byteLength;
+  if (total === 0) {
+    return baseRes;
+  }
+
+  let start = match[1] ? Number(match[1]) : 0;
+  let end = match[2] ? Number(match[2]) : total - 1;
+  if (!match[1] && match[2]) {
+    start = Math.max(0, total - Number(match[2]));
+    end = total - 1;
+  }
+
+  start = Math.max(0, Math.min(start, total - 1));
+  end = Math.max(start, Math.min(end, total - 1));
+  const chunk = buf.slice(start, end + 1);
+
+  return new Response(chunk, {
+    status: 206,
+    statusText: 'Partial Content',
+    headers: {
+      'Content-Type': baseRes.headers.get('Content-Type') || 'audio/mpeg',
+      'Content-Range': `bytes ${start}-${end}/${total}`,
+      'Content-Length': String(chunk.byteLength),
+      'Accept-Ranges': 'bytes',
+    },
+  });
+}
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
-  if (request.headers.has('range')) return;
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
@@ -34,6 +91,13 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  if (url.pathname.includes('/audio/') && url.pathname.endsWith('.mp3')) {
+    event.respondWith(handleAudioRequest(request, url));
+    return;
+  }
+
+  if (request.headers.has('range')) return;
+
   event.respondWith(
     fetch(request)
       .then((response) => {
@@ -43,6 +107,14 @@ self.addEventListener('fetch', (event) => {
         }
         return response;
       })
-      .catch(() => caches.match(request).then((cached) => cached || caches.match(self.registration.scope)))
+      .catch(() =>
+        caches.match(request).then((cached) => {
+          if (cached) return cached;
+          if (request.mode === 'navigate') {
+            return caches.match(self.registration.scope);
+          }
+          return Response.error();
+        })
+      )
   );
 });

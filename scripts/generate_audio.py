@@ -1,3 +1,4 @@
+import argparse
 import asyncio
 import json
 from pathlib import Path
@@ -15,8 +16,10 @@ MIN_BYTES = 1001
 MAX_RETRIES = 3
 
 
-async def synthesize_clip(sem: asyncio.Semaphore, text: str, voice: str, dest: Path) -> None:
-    if dest.exists() and dest.stat().st_size >= MIN_BYTES:
+async def synthesize_clip(
+    sem: asyncio.Semaphore, text: str, voice: str, dest: Path, force: bool = False
+) -> None:
+    if not force and dest.exists() and dest.stat().st_size >= MIN_BYTES:
         return
 
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -41,7 +44,7 @@ async def synthesize_clip(sem: asyncio.Semaphore, text: str, voice: str, dest: P
         raise RuntimeError(f"Failed to generate {dest}: {last_err}")
 
 
-async def main() -> None:
+async def main(force: bool = False) -> None:
     vocab_items = json.loads(VOCAB_JSON.read_text(encoding="utf-8"))
     listening_items = json.loads(LISTENING_JSON.read_text(encoding="utf-8"))
 
@@ -57,7 +60,9 @@ async def main() -> None:
         tasks_spec.append((item["transcript"], GB_VOICE, LISTENING_AUDIO_DIR / f"{lid}-gb.mp3"))
 
     sem = asyncio.Semaphore(4)
-    await asyncio.gather(*(synthesize_clip(sem, text, voice, dest) for text, voice, dest in tasks_spec))
+    await asyncio.gather(
+        *(synthesize_clip(sem, text, voice, dest, force=force) for text, voice, dest in tasks_spec)
+    )
 
     missing_or_small = [str(dest) for _, _, dest in tasks_spec if not dest.exists() or dest.stat().st_size < MIN_BYTES]
     if missing_or_small:
@@ -68,4 +73,7 @@ async def main() -> None:
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    parser = argparse.ArgumentParser(description="Generate TOEIC 350 MP3 audio clips.")
+    parser.add_argument("--force", action="store_true", help="Regenerate existing MP3 files.")
+    args = parser.parse_args()
+    asyncio.run(main(force=args.force))

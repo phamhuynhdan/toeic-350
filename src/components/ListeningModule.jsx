@@ -12,41 +12,61 @@ import {
   ChevronLeft,
   ChevronRight,
   AlertCircle,
+  Trash2,
+  Copy,
+  Check,
 } from 'lucide-react';
 import ModalDialog from './ModalDialog';
 import { compareDictation } from '../utils/dictation';
 import {
-  getEnglishVoices,
   speakText,
   stopSpeech,
-  subscribeVoicesChanged,
 } from '../utils/speech';
+import { copyTextToClipboard } from '../utils/storage';
 
-const FILTERS = [
-  { id: 'all', label: 'Tất cả (15+)' },
-  { id: 'part1', label: 'Part 1 (Mô tả tranh)' },
-  { id: 'part2', label: 'Part 2 (Hỏi - Đáp)' },
-  { id: 'custom', label: 'Đề tự nạp' },
-];
+const LISTENING_JSON_TEMPLATE = JSON.stringify(
+  [
+    {
+      week: 2,
+      part: 1,
+      title: 'Part 1 - Văn phòng #1',
+      transcript: 'He is reading a book at the desk.',
+      translation: 'Anh ấy đang đọc sách tại bàn làm việc.',
+      keywords: ['reading', 'book', 'desk'],
+    },
+  ],
+  null,
+  2
+);
+
+function isCustomListeningItem(item) {
+  const id = String(item?.id || '');
+  return Boolean(item?.isCustom || id.startsWith('custom-l-') || id.startsWith('pack-l-'));
+}
 
 export default function ListeningModule({
   items,
   listeningState,
+  currentWeek = 1,
+  sessionAudioUrls = {},
+  onRegisterSessionAudio,
   onUpdatePrefs,
   onMarkCompleted,
   onImportListening,
+  onDeleteItem,
   onAskAi,
 }) {
   const [filter, setFilter] = useState('all');
+  const [weekFilter, setWeekFilter] = useState('all');
   const [currentIdx, setCurrentIdx] = useState(0);
   const [dictationInput, setDictationInput] = useState('');
   const [diffResult, setDiffResult] = useState(null);
   const [showTranslation, setShowTranslation] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isLooping, setIsLooping] = useState(false);
-  const [voicesInfo, setVoicesInfo] = useState(() => getEnglishVoices());
   const [audioMsg, setAudioMsg] = useState('');
   const [showImport, setShowImport] = useState(false);
+  const [templateCopied, setTemplateCopied] = useState(false);
 
   // Import modal states
   const [jsonText, setJsonText] = useState('');
@@ -61,26 +81,31 @@ export default function ListeningModule({
   const audioRef = useRef(null);
   const loopRef = useRef(false);
   loopRef.current = isLooping;
+  const loopTimerRef = useRef(null);
+  const playSessionRef = useRef(0);
 
-  useEffect(() => {
-    const unsub = subscribeVoicesChanged(setVoicesInfo);
-    return () => {
-      unsub();
-      stopSpeech();
-    };
-  }, []);
+  const filters = useMemo(
+    () => [
+      { id: 'all', label: `Tất cả (${items.length})` },
+      { id: 'part1', label: 'Part 1 (Mô tả tranh)' },
+      { id: 'part2', label: 'Part 2 (Hỏi - Đáp)' },
+      { id: 'custom', label: 'Đề tự nạp' },
+    ],
+    [items.length]
+  );
 
-  const filteredItems = useMemo(() => {
-    if (filter === 'part1') return items.filter((i) => i.part === 1);
-    if (filter === 'part2') return items.filter((i) => i.part === 2);
-    if (filter === 'custom') return items.filter((i) => i.isCustom);
-    return items;
-  }, [items, filter]);
-
-  const safeIdx = filteredItems.length > 0 ? Math.min(currentIdx, filteredItems.length - 1) : 0;
-  const activeItem = filteredItems[safeIdx] || null;
+  const availableWeeks = useMemo(
+    () =>
+      Array.from(new Set(items.map((i) => Number(i.week) || 1))).sort((a, b) => a - b),
+    [items]
+  );
 
   const stopAllAudio = () => {
+    playSessionRef.current++;
+    if (loopTimerRef.current) {
+      clearTimeout(loopTimerRef.current);
+      loopTimerRef.current = null;
+    }
     stopSpeech();
     if (audioRef.current) {
       audioRef.current.pause();
@@ -88,6 +113,42 @@ export default function ListeningModule({
     }
     setIsPlaying(false);
   };
+
+  useEffect(() => {
+    return () => {
+      playSessionRef.current++;
+      if (loopTimerRef.current) {
+        clearTimeout(loopTimerRef.current);
+        loopTimerRef.current = null;
+      }
+      stopSpeech();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.playbackRate = listeningState.speed;
+      audioRef.current.loop = isLooping;
+    }
+  }, [listeningState.speed, isLooping]);
+
+  const filteredItems = useMemo(() => {
+    const byWeek =
+      weekFilter === 'all'
+        ? items
+        : items.filter((i) => (Number(i.week) || 1) === Number(weekFilter));
+    if (filter === 'part1') return byWeek.filter((i) => i.part === 1);
+    if (filter === 'part2') return byWeek.filter((i) => i.part === 2);
+    if (filter === 'custom') return byWeek.filter((i) => isCustomListeningItem(i));
+    return byWeek;
+  }, [items, filter, weekFilter]);
+
+  const safeIdx = filteredItems.length > 0 ? Math.min(currentIdx, filteredItems.length - 1) : 0;
+  const activeItem = filteredItems[safeIdx] || null;
+  const effectiveAudioUrl = activeItem
+    ? sessionAudioUrls[activeItem.id] ||
+      (activeItem.audioUrl && !activeItem.audioUrl.startsWith('blob:') ? activeItem.audioUrl : '')
+    : '';
 
   const resetExercise = (newIdx) => {
     stopAllAudio();
@@ -101,22 +162,11 @@ export default function ListeningModule({
   const playCurrent = () => {
     if (!activeItem) return;
     setAudioMsg('');
-
-    if (activeItem.audioUrl) {
-      const audio = audioRef.current;
-      if (!audio) return;
-      audio.src = activeItem.audioUrl;
-      audio.playbackRate = listeningState.speed;
-      audio.loop = isLooping;
-      audio
-        .play()
-        .then(() => setIsPlaying(true))
-        .catch(() => {
-          setIsPlaying(false);
-          setAudioMsg('Không phát được file MP3 này. Thử phát bằng giọng đọc AI trình duyệt.');
-        });
-      return;
+    if (loopTimerRef.current) {
+      clearTimeout(loopTimerRef.current);
+      loopTimerRef.current = null;
     }
+    const sessionId = ++playSessionRef.current;
 
     const presetAudioUrl =
       activeItem.audioUrls?.[listeningState.accent] ||
@@ -124,35 +174,83 @@ export default function ListeningModule({
       '';
 
     const runTts = () => {
+      if (sessionId !== playSessionRef.current) return;
       speakText(activeItem.transcript, {
         rate: listeningState.speed,
         accent: listeningState.accent,
-        voiceURI: listeningState.voiceURI,
         audioUrl: presetAudioUrl,
-        onStart: () => setIsPlaying(true),
+        onStart: () => {
+          if (sessionId === playSessionRef.current) {
+            setIsPlaying(true);
+          }
+        },
         onEnd: () => {
+          if (sessionId !== playSessionRef.current) return;
           if (loopRef.current) {
-            setTimeout(() => {
-              if (loopRef.current) runTts();
+            loopTimerRef.current = setTimeout(() => {
+              loopTimerRef.current = null;
+              if (sessionId === playSessionRef.current && loopRef.current) {
+                runTts();
+              }
             }, 600);
           } else {
             setIsPlaying(false);
           }
         },
         onError: (msg) => {
-          setIsPlaying(false);
-          setAudioMsg(msg);
+          if (sessionId === playSessionRef.current) {
+            setIsPlaying(false);
+            setAudioMsg(msg);
+          }
         },
       });
     };
+
+    if (effectiveAudioUrl) {
+      const audio = audioRef.current;
+      if (!audio) return;
+      stopSpeech();
+      audio.src = effectiveAudioUrl;
+      audio.playbackRate = listeningState.speed;
+      audio.loop = isLooping;
+      audio
+        .play()
+        .then(() => {
+          if (sessionId === playSessionRef.current) {
+            setIsPlaying(true);
+          }
+        })
+        .catch(() => {
+          if (sessionId !== playSessionRef.current) return;
+          setAudioMsg('Không phát được file MP3 đính kèm, đang chuyển sang giọng đọc AI trình duyệt.');
+          runTts();
+        });
+      return;
+    }
+
     runTts();
   };
 
   const handleCheckDictation = () => {
     if (!activeItem) return;
+    if (!dictationInput.trim()) {
+      setAudioMsg('Hãy nghe và gõ lại những gì bạn nghe được trước khi kiểm tra nhé.');
+      return;
+    }
+    setAudioMsg('');
     const result = compareDictation(activeItem.transcript, dictationInput);
     setDiffResult(result);
-    onMarkCompleted(activeItem.id);
+    if (result.accuracy >= 80) {
+      onMarkCompleted(activeItem.id);
+    }
+  };
+
+  const handleDeleteCustom = (item) => {
+    if (!onDeleteItem || !isCustomListeningItem(item)) return;
+    if (window.confirm(`Xóa câu luyện nghe "${item.title}"?`)) {
+      resetExercise(Math.max(0, safeIdx - 1));
+      onDeleteItem(item.id);
+    }
   };
 
   const handleAskListeningAi = () => {
@@ -191,32 +289,64 @@ Hãy giải thích: (1) Cách nối âm/lướt âm dễ nghe nhầm trong câu 
         setImportFeedback({ ok: false, message: 'JSON phải là mảng các câu luyện nghe.' });
         return;
       }
-      const normalized = list
-        .filter((x) => x?.transcript)
-        .map((x, idx) => {
-          const audioFile = x.audioFile || x.audioName || '';
-          const matchedBlob = mp3FilesMap[audioFile] || x.audioUrl || '';
-          return {
-            id: x.id || `custom-l-${Date.now()}-${idx}`,
-            week: Number(x.week) || 2,
-            part: Number(x.part) === 2 ? 2 : 1,
-            title: x.title || `Đề tự nạp #${idx + 1}`,
-            transcript: String(x.transcript).trim(),
-            questionEn: x.questionEn || '',
-            answerEn: x.answerEn || '',
-            translation: String(x.translation || '').trim(),
-            audioUrl: matchedBlob,
-            keywords: Array.isArray(x.keywords) ? x.keywords : [],
-            isCustom: true,
-          };
+      const existingIds = new Set(items.map((x) => x.id));
+      const existingTranscripts = new Set(
+        items.map((x) => String(x.transcript || '').toLowerCase().trim())
+      );
+      const sessionMap = {};
+      const normalized = [];
+      let skipped = 0;
+
+      list.forEach((x, idx) => {
+        const transcript = String(x?.transcript || '').trim();
+        if (!transcript || existingTranscripts.has(transcript.toLowerCase())) {
+          skipped++;
+          return;
+        }
+        existingTranscripts.add(transcript.toLowerCase());
+
+        let id = String(x.id || '').trim();
+        if (!id || existingIds.has(id)) {
+          id = `custom-l-${Date.now()}-${idx}`;
+        }
+        existingIds.add(id);
+
+        const audioFile = x.audioFile || x.audioName || '';
+        const matchedBlob = mp3FilesMap[audioFile] || '';
+        if (matchedBlob) {
+          sessionMap[id] = matchedBlob;
+        }
+        const weekNum = Number(x.week);
+        normalized.push({
+          id,
+          week: Number.isFinite(weekNum) ? Math.min(12, Math.max(1, Math.trunc(weekNum))) : currentWeek,
+          part: Number(x.part) === 2 ? 2 : 1,
+          title: x.title || `Đề tự nạp #${idx + 1}`,
+          transcript,
+          questionEn: x.questionEn || '',
+          answerEn: x.answerEn || '',
+          translation: String(x.translation || '').trim() || 'Chưa có bản dịch.',
+          audioUrl: typeof x.audioUrl === 'string' && !x.audioUrl.startsWith('blob:') ? x.audioUrl : '',
+          keywords: Array.isArray(x.keywords) ? x.keywords : [],
+          isCustom: true,
         });
+      });
 
       if (normalized.length === 0) {
-        setImportFeedback({ ok: false, message: 'Không tìm thấy câu nào có trường transcript.' });
+        setImportFeedback({
+          ok: false,
+          message: `Không thêm được câu mới (bỏ qua ${skipped} câu trùng hoặc thiếu transcript).`,
+        });
         return;
       }
+      if (Object.keys(sessionMap).length > 0) {
+        onRegisterSessionAudio?.(sessionMap);
+      }
       onImportListening(normalized);
-      setImportFeedback({ ok: true, message: `Đã thêm ${normalized.length} câu luyện nghe mới!` });
+      setImportFeedback({
+        ok: true,
+        message: `Đã thêm ${normalized.length} câu luyện nghe mới!${skipped ? ` (Bỏ qua ${skipped} câu trùng/lỗi).` : ''}`,
+      });
       setJsonText('');
     } catch {
       setImportFeedback({ ok: false, message: 'JSON sai cú pháp. Hãy kiểm tra lại.' });
@@ -228,14 +358,18 @@ Hãy giải thích: (1) Cách nối âm/lướt âm dễ nghe nhầm trong câu 
       setImportFeedback({ ok: false, message: 'Vui lòng nhập câu tiếng Anh (Transcript).' });
       return;
     }
+    const id = `custom-l-${Date.now()}`;
+    if (singleAudioUrl && singleAudioUrl.startsWith('blob:')) {
+      onRegisterSessionAudio?.({ [id]: singleAudioUrl });
+    }
     const newItem = {
-      id: `custom-l-${Date.now()}`,
-      week: 2,
+      id,
+      week: currentWeek,
       part: Number(singlePart) === 2 ? 2 : 1,
       title: singleTitle.trim() || `Câu tự nạp Part ${singlePart}`,
       transcript: singleTranscript.trim(),
       translation: singleTranslation.trim() || 'Chưa có bản dịch.',
-      audioUrl: singleAudioUrl,
+      audioUrl: singleAudioUrl && !singleAudioUrl.startsWith('blob:') ? singleAudioUrl : '',
       keywords: [],
       isCustom: true,
     };
@@ -280,24 +414,45 @@ Hãy giải thích: (1) Cách nối âm/lướt âm dễ nghe nhầm trong câu 
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap gap-2">
-        {FILTERS.map((f) => (
-          <button
-            key={f.id}
-            type="button"
-            onClick={() => {
-              setFilter(f.id);
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap gap-2">
+          {filters.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              onClick={() => {
+                setFilter(f.id);
+                resetExercise(0);
+              }}
+              className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition sm:text-sm ${
+                filter === f.id
+                  ? 'bg-blue-600 text-white shadow-sm'
+                  : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+              }`}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+
+        {availableWeeks.length > 1 && (
+          <select
+            value={weekFilter}
+            onChange={(e) => {
+              setWeekFilter(e.target.value);
               resetExercise(0);
             }}
-            className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition sm:text-sm ${
-              filter === f.id
-                ? 'bg-blue-600 text-white shadow-sm'
-                : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-            }`}
+            aria-label="Lọc bài nghe theo tuần"
+            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 focus:border-blue-500 focus:outline-none sm:text-sm"
           >
-            {f.label}
-          </button>
-        ))}
+            <option value="all">Tất cả tuần</option>
+            {availableWeeks.map((wk) => (
+              <option key={wk} value={String(wk)}>
+                Tuần {wk}{wk === currentWeek ? ' (đang học)' : ''}
+              </option>
+            ))}
+          </select>
+        )}
       </div>
 
       {!activeItem ? (
@@ -324,6 +479,17 @@ Hãy giải thích: (1) Cách nối âm/lướt âm dễ nghe nhầm trong câu 
               <span>
                 Câu {safeIdx + 1}/{filteredItems.length}
               </span>
+              {isCustomListeningItem(activeItem) && (
+                <button
+                  type="button"
+                  onClick={() => handleDeleteCustom(activeItem)}
+                  className="rounded-lg border border-rose-200 bg-rose-50 p-1.5 text-rose-600 hover:bg-rose-100"
+                  aria-label="Xóa câu nghe tự nạp"
+                  title="Xóa câu nghe tự nạp"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => resetExercise((safeIdx - 1 + filteredItems.length) % filteredItems.length)}
@@ -394,17 +560,17 @@ Hãy giải thích: (1) Cách nối âm/lướt âm dễ nghe nhầm trong câu 
             </div>
 
             {/* Accent / Voice Selector */}
-            {!activeItem.audioUrl && (
+            {!effectiveAudioUrl && (
               <div className="flex items-center gap-1.5 text-xs">
                 <Volume2 className="h-4 w-4 text-slate-400" />
                 <select
                   value={listeningState.accent}
-                  onChange={(e) => onUpdatePrefs({ accent: e.target.value, voiceURI: '' })}
+                  onChange={(e) => onUpdatePrefs({ accent: e.target.value })}
                   className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:border-blue-500 focus:outline-none"
                   aria-label="Chọn giọng đọc"
                 >
-                  <option value="en-US">Giọng Anh - Mỹ (US){voicesInfo.us.length ? ` (${voicesInfo.us.length})` : ''}</option>
-                  <option value="en-GB">Giọng Anh - Anh (UK){voicesInfo.gb.length ? ` (${voicesInfo.gb.length})` : ''}</option>
+                  <option value="en-US">Giọng Anh - Mỹ (US)</option>
+                  <option value="en-GB">Giọng Anh - Anh (UK)</option>
                 </select>
               </div>
             )}
@@ -470,6 +636,11 @@ Hãy giải thích: (1) Cách nối âm/lướt âm dễ nghe nhầm trong câu 
                   <span className="font-semibold text-rose-600">Đỏ: thiếu hoặc gõ sai</span>
                 </span>
               </div>
+              {diffResult.accuracy < 80 && (
+                <p className="text-xs font-medium text-amber-700">
+                  Gõ đúng từ 80% trở lên để đánh dấu hoàn thành câu này nhé.
+                </p>
+              )}
 
               <div className="flex flex-wrap gap-1.5 text-sm">
                 {diffResult.tokens.map((tok, i) => {
@@ -508,9 +679,16 @@ Hãy giải thích: (1) Cách nối âm/lướt âm dễ nghe nhầm trong câu 
 
               {showTranslation && (
                 <div className="mt-2 rounded-xl border border-blue-200 bg-white p-3.5 text-sm">
-                  <div className="font-semibold text-slate-900">
-                    Đáp án chuẩn: {activeItem.transcript}
-                  </div>
+                  {activeItem.questionEn && activeItem.answerEn ? (
+                    <div className="space-y-1 font-semibold text-slate-900">
+                      <div>Hỏi: {activeItem.questionEn}</div>
+                      <div className="text-blue-700">Đáp: {activeItem.answerEn}</div>
+                    </div>
+                  ) : (
+                    <div className="font-semibold text-slate-900">
+                      Đáp án chuẩn: {activeItem.transcript}
+                    </div>
+                  )}
                   <div className="mt-1 text-slate-600">Dịch nghĩa: {activeItem.translation}</div>
                   {activeItem.keywords?.length > 0 && (
                     <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
@@ -588,9 +766,28 @@ Hãy giải thích: (1) Cách nối âm/lướt âm dễ nghe nhầm trong câu 
 
           {/* Step B: JSON pack */}
           <div className="rounded-xl border border-slate-200 p-3.5">
-            <div className="text-xs font-bold text-slate-800">
-              Cách 2: Dán mảng JSON hàng loạt (khớp tên file audioFile với MP3 đã chọn ở trên)
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="text-xs font-bold text-slate-800">
+                Cách 2: Dán mảng JSON hàng loạt (khớp tên file audioFile nếu có MP3)
+              </div>
+              <button
+                type="button"
+                onClick={async () => {
+                  const ok = await copyTextToClipboard(LISTENING_JSON_TEMPLATE);
+                  if (ok) {
+                    setTemplateCopied(true);
+                    setTimeout(() => setTemplateCopied(false), 2000);
+                  }
+                }}
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                {templateCopied ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />}
+                {templateCopied ? 'Đã copy mẫu!' : 'Copy mẫu JSON'}
+              </button>
             </div>
+            <p className="mt-1 text-[11px] text-slate-500">
+              Lưu ý: File MP3 chọn từ máy chỉ phát trong phiên hiện tại; khi tải lại trang, câu vẫn tự động đọc bằng giọng AI trình duyệt.
+            </p>
             <textarea
               rows={4}
               value={jsonText}

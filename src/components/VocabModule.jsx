@@ -10,10 +10,13 @@ import {
   ChevronRight,
   Check,
   AlertCircle,
+  Trash2,
+  Copy,
 } from 'lucide-react';
 import ModalDialog from './ModalDialog';
 import { getNextLabel, isCardDue, rateCard } from '../utils/srs';
 import { speakText, stopSpeech } from '../utils/speech';
+import { copyTextToClipboard } from '../utils/storage';
 
 const FILTER_LABELS = [
   { id: 'due', label: 'Cần ôn hôm nay' },
@@ -21,25 +24,64 @@ const FILTER_LABELS = [
   { id: 'mastered', label: 'Đã thuộc' },
 ];
 
+const VOCAB_JSON_TEMPLATE = JSON.stringify(
+  [
+    {
+      week: 2,
+      word: 'agenda',
+      ipa: '/əˈdʒen.də/',
+      pos: 'n',
+      meaning: 'chương trình họp',
+      example: 'Let us check the meeting agenda.',
+      exampleVi: 'Hãy xem chương trình cuộc họp.',
+    },
+  ],
+  null,
+  2
+);
+
+function isCustomVocabItem(item) {
+  const id = String(item?.id || '');
+  return Boolean(
+    item?.isCustom || id.startsWith('custom-') || id.startsWith('ai-fc-') || id.startsWith('pack-')
+  );
+}
+
 export default function VocabModule({
   allVocab,
   srsMap,
   speed,
+  currentWeek = 1,
   onChangeSpeed,
   onRateCard,
   onImportWords,
+  onDeleteWord,
   onAskAi,
 }) {
   const [filter, setFilter] = useState('due');
+  const [weekFilter, setWeekFilter] = useState('all');
   const [viewMode, setViewMode] = useState('card'); // 'card' | 'list'
   const [currentIndex, setCurrentIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [showImport, setShowImport] = useState(false);
   const [jsonInput, setJsonInput] = useState('');
   const [importStatus, setImportStatus] = useState(null);
+  const [templateCopied, setTemplateCopied] = useState(false);
   const [speechError, setSpeechError] = useState('');
 
   useEffect(() => () => stopSpeech(), []);
+
+  useEffect(() => {
+    if (!templateCopied) return undefined;
+    const t = setTimeout(() => setTemplateCopied(false), 2000);
+    return () => clearTimeout(t);
+  }, [templateCopied]);
+
+  const availableWeeks = useMemo(
+    () =>
+      Array.from(new Set(allVocab.map((w) => Number(w.week) || 1))).sort((a, b) => a - b),
+    [allVocab]
+  );
 
   const stats = useMemo(() => {
     let due = 0;
@@ -53,10 +95,14 @@ export default function VocabModule({
   }, [allVocab, srsMap]);
 
   const filteredWords = useMemo(() => {
-    if (filter === 'due') return allVocab.filter((w) => isCardDue(srsMap[w.id]));
-    if (filter === 'mastered') return allVocab.filter((w) => srsMap[w.id]?.status === 'mastered');
-    return allVocab;
-  }, [allVocab, srsMap, filter]);
+    const byWeek =
+      weekFilter === 'all'
+        ? allVocab
+        : allVocab.filter((w) => (Number(w.week) || 1) === Number(weekFilter));
+    if (filter === 'due') return byWeek.filter((w) => isCardDue(srsMap[w.id]));
+    if (filter === 'mastered') return byWeek.filter((w) => srsMap[w.id]?.status === 'mastered');
+    return byWeek;
+  }, [allVocab, srsMap, filter, weekFilter]);
 
   const safeIndex = filteredWords.length > 0 ? Math.min(currentIndex, filteredWords.length - 1) : 0;
   const activeWord = filteredWords[safeIndex] || null;
@@ -73,16 +119,36 @@ export default function VocabModule({
 
   const handleRate = (rating) => {
     if (!activeWord) return;
+    stopSpeech();
     const prev = srsMap[activeWord.id];
     const nextRec = rateCard(prev, rating);
     onRateCard(activeWord.id, nextRec);
     setFlipped(false);
-    // Keep index pointing smoothly to next card
-    if (filter === 'due' && rating !== 'forgot') {
+    const leavesCurrentFilter =
+      (filter === 'due' && rating !== 'forgot') ||
+      (filter === 'mastered' && rating !== 'good');
+    if (leavesCurrentFilter) {
       setCurrentIndex((idx) => (idx >= filteredWords.length - 1 ? 0 : idx));
     } else {
       setCurrentIndex((idx) => (idx + 1 >= filteredWords.length ? 0 : idx + 1));
     }
+  };
+
+  const handleDeleteCustom = (item, e) => {
+    if (e) e.stopPropagation();
+    if (!onDeleteWord || !isCustomVocabItem(item)) return;
+    if (window.confirm(`Xóa từ "${item.word}" khỏi danh sách tự thêm?`)) {
+      stopSpeech();
+      setFlipped(false);
+      onDeleteWord(item.id);
+    }
+  };
+
+  const handleCardClick = (e) => {
+    if (e.target.closest('button')) return;
+    const selected = window.getSelection?.()?.toString().trim();
+    if (selected) return;
+    setFlipped((f) => !f);
   };
 
   const handleAskVocabAi = (item, e) => {
@@ -105,6 +171,7 @@ Hãy cho tôi: (1) Cách đọc mẹo bằng tiếng Việt gần gũi, (2) 1 m�
       }
 
       const existingSet = new Set(allVocab.map((w) => w.word.toLowerCase().trim()));
+      const existingIds = new Set(allVocab.map((w) => w.id));
       const validNew = [];
       let skipped = 0;
 
@@ -120,15 +187,22 @@ Hãy cho tôi: (1) Cách đọc mẹo bằng tiếng Việt gần gũi, (2) 1 m�
           continue;
         }
         existingSet.add(word.toLowerCase());
+        let id = String(item.id || '').trim();
+        if (!id || existingIds.has(id)) {
+          id = `custom-${Date.now()}-${validNew.length}`;
+        }
+        existingIds.add(id);
+        const weekNum = Number(item.week);
         validNew.push({
-          id: item.id || `custom-${Date.now()}-${validNew.length}`,
-          week: Number(item.week) || 2,
+          id,
+          week: Number.isFinite(weekNum) ? Math.min(12, Math.max(1, Math.trunc(weekNum))) : currentWeek,
           word,
           ipa: String(item.ipa || '').trim() || '/.../',
           pos: String(item.pos || 'n').trim(),
           meaning,
           example: String(item.example || `We use "${word}" at the office.`).trim(),
           exampleVi: String(item.exampleVi || '').trim(),
+          isCustom: true,
         });
       }
 
@@ -225,25 +299,49 @@ Hãy cho tôi: (1) Cách đọc mẹo bằng tiếng Việt gần gũi, (2) 1 m�
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex flex-wrap gap-2">
-        {FILTER_LABELS.map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => {
-              setFilter(tab.id);
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap gap-2">
+          {FILTER_LABELS.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => {
+                stopSpeech();
+                setFilter(tab.id);
+                setCurrentIndex(0);
+                setFlipped(false);
+              }}
+              className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition sm:text-sm ${
+                filter === tab.id
+                  ? 'bg-blue-600 text-white shadow-sm'
+                  : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        {availableWeeks.length > 1 && (
+          <select
+            value={weekFilter}
+            onChange={(e) => {
+              stopSpeech();
+              setWeekFilter(e.target.value);
               setCurrentIndex(0);
               setFlipped(false);
             }}
-            className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition sm:text-sm ${
-              filter === tab.id
-                ? 'bg-blue-600 text-white shadow-sm'
-                : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-            }`}
+            aria-label="Lọc từ vựng theo tuần"
+            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 focus:border-blue-500 focus:outline-none sm:text-sm"
           >
-            {tab.label}
-          </button>
-        ))}
+            <option value="all">Tất cả tuần</option>
+            {availableWeeks.map((wk) => (
+              <option key={wk} value={String(wk)}>
+                Tuần {wk}{wk === currentWeek ? ' (đang học)' : ''}
+              </option>
+            ))}
+          </select>
+        )}
       </div>
 
       {speechError && (
@@ -279,9 +377,21 @@ Hãy cho tôi: (1) Cách đọc mẹo bằng tiếng Việt gần gũi, (2) 1 m�
               Thẻ {safeIndex + 1} / {filteredWords.length} (Tuần {activeWord.week})
             </span>
             <div className="flex items-center gap-1">
+              {isCustomVocabItem(activeWord) && (
+                <button
+                  type="button"
+                  onClick={(e) => handleDeleteCustom(activeWord, e)}
+                  className="mr-1 rounded-lg border border-rose-200 bg-rose-50 p-1.5 text-rose-600 hover:bg-rose-100"
+                  aria-label="Xóa từ tự thêm"
+                  title="Xóa từ tự thêm"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => {
+                  stopSpeech();
                   setFlipped(false);
                   setCurrentIndex((i) => (i - 1 + filteredWords.length) % filteredWords.length);
                 }}
@@ -293,6 +403,7 @@ Hãy cho tôi: (1) Cách đọc mẹo bằng tiếng Việt gần gũi, (2) 1 m�
               <button
                 type="button"
                 onClick={() => {
+                  stopSpeech();
                   setFlipped(false);
                   setCurrentIndex((i) => (i + 1) % filteredWords.length);
                 }}
@@ -306,24 +417,19 @@ Hãy cho tôi: (1) Cách đọc mẹo bằng tiếng Việt gần gũi, (2) 1 m�
 
           {/* Flip Flashcard */}
           <div
-            role="button"
-            tabIndex={0}
-            onClick={() => setFlipped((f) => !f)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                setFlipped((f) => !f);
-              }
-            }}
+            onClick={handleCardClick}
             className="perspective-1000 cursor-pointer select-text"
           >
             <div
-              className={`relative min-h-[290px] w-full transition-transform duration-500 preserve-3d ${
+              className={`relative grid w-full transition-transform duration-500 preserve-3d ${
                 flipped ? 'rotate-y-180' : ''
               }`}
             >
               {/* Front */}
-              <div className="backface-hidden absolute inset-0 flex flex-col items-center justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <div
+                inert={flipped || undefined}
+                className="backface-hidden col-start-1 row-start-1 flex min-h-[290px] flex-col items-center justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+              >
                 <div className="flex w-full items-center justify-between">
                   <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
                     {activeWord.pos}
@@ -344,13 +450,23 @@ Hãy cho tôi: (1) Cách đọc mẹo bằng tiếng Việt gần gũi, (2) 1 m�
                   <div className="mt-2 text-base font-medium text-slate-500">{activeWord.ipa}</div>
                 </div>
 
-                <div className="flex items-center gap-1.5 text-xs font-medium text-slate-400">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setFlipped(true);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-700"
+                >
                   <RotateCw className="h-3.5 w-3.5" /> Chạm vào thẻ để xem nghĩa tiếng Việt
-                </div>
+                </button>
               </div>
 
               {/* Back */}
-              <div className="backface-hidden rotate-y-180 absolute inset-0 flex flex-col justify-between rounded-2xl border border-blue-200 bg-gradient-to-br from-white to-blue-50/40 p-6 shadow-sm">
+              <div
+                inert={!flipped || undefined}
+                className="backface-hidden rotate-y-180 col-start-1 row-start-1 flex min-h-[290px] flex-col justify-between gap-4 rounded-2xl border border-blue-200 bg-gradient-to-br from-white to-blue-50/40 p-6 shadow-sm"
+              >
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <div className="flex items-center gap-2">
@@ -366,6 +482,7 @@ Hãy cho tôi: (1) Cách đọc mẹo bằng tiếng Việt gần gũi, (2) 1 m�
                     onClick={(e) => handleSpeak(activeWord.word, e, activeWord.audioUrl)}
                     className="rounded-xl bg-white p-2 text-blue-600 shadow-sm hover:bg-blue-50"
                     title="Nghe từ"
+                    aria-label="Nghe phát âm từ"
                   >
                     <Volume2 className="h-5 w-5" />
                   </button>
@@ -379,6 +496,7 @@ Hãy cho tôi: (1) Cách đọc mẹo bằng tiếng Việt gần gũi, (2) 1 m�
                       onClick={(e) => handleSpeak(activeWord.example, e, activeWord.exampleAudioUrl)}
                       className="shrink-0 rounded-lg bg-slate-100 p-1.5 text-slate-600 hover:bg-slate-200"
                       title="Nghe câu ví dụ"
+                      aria-label="Nghe câu ví dụ"
                     >
                       <Volume2 className="h-4 w-4" />
                     </button>
@@ -389,7 +507,16 @@ Hãy cho tôi: (1) Cách đọc mẹo bằng tiếng Việt gần gũi, (2) 1 m�
                 </div>
 
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs text-slate-400">Chạm để lật lại</span>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setFlipped(false);
+                    }}
+                    className="rounded-lg px-2 py-1 text-xs font-medium text-slate-500 hover:bg-white/70 hover:text-slate-700"
+                  >
+                    Lật mặt trước
+                  </button>
                   <button
                     type="button"
                     onClick={(e) => handleAskVocabAi(activeWord, e)}
@@ -462,13 +589,27 @@ Hãy cho tôi: (1) Cách đọc mẹo bằng tiếng Việt gần gũi, (2) 1 m�
                       </div>
                       <div className="text-xs text-slate-500">{item.ipa}</div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={(e) => handleSpeak(item.word, e, item.audioUrl)}
-                      className="rounded-lg bg-blue-50 p-2 text-blue-600 hover:bg-blue-100"
-                    >
-                      <Volume2 className="h-4 w-4" />
-                    </button>
+                    <div className="flex items-center gap-1">
+                      {isCustomVocabItem(item) && (
+                        <button
+                          type="button"
+                          onClick={(e) => handleDeleteCustom(item, e)}
+                          className="rounded-lg p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                          aria-label={`Xóa từ ${item.word}`}
+                          title="Xóa từ tự thêm"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={(e) => handleSpeak(item.word, e, item.audioUrl)}
+                        className="rounded-lg bg-blue-50 p-2 text-blue-600 hover:bg-blue-100"
+                        aria-label={`Nghe phát âm ${item.word}`}
+                      >
+                        <Volume2 className="h-4 w-4" />
+                      </button>
+                    </div>
                   </div>
                   <p className="mt-2 text-sm font-semibold text-blue-700">{item.meaning}</p>
                   <p className="mt-2 text-xs text-slate-700">{item.example}</p>
@@ -500,11 +641,22 @@ Hãy cho tôi: (1) Cách đọc mẹo bằng tiếng Việt gần gũi, (2) 1 m�
           <code>src/data/vocab.json</code>. Hệ thống tự bỏ qua từ bị trùng.
         </p>
 
-        <div className="mt-3">
+        <div className="mt-3 flex flex-wrap items-center gap-2">
           <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-blue-300 bg-blue-50/50 px-4 py-2.5 text-xs font-semibold text-blue-700 hover:bg-blue-50">
             <Upload className="h-4 w-4" /> Chọn file JSON từ máy
             <input type="file" accept=".json,application/json" onChange={handleFileUpload} className="hidden" />
           </label>
+          <button
+            type="button"
+            onClick={async () => {
+              const ok = await copyTextToClipboard(VOCAB_JSON_TEMPLATE);
+              if (ok) setTemplateCopied(true);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            {templateCopied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
+            {templateCopied ? 'Đã copy mẫu!' : 'Copy mẫu JSON'}
+          </button>
         </div>
 
         <textarea

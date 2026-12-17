@@ -47,7 +47,7 @@ function sortOnlineFirst(voices) {
   });
 }
 
-function buildVoiceCandidates(accent, voiceURI) {
+function buildVoiceCandidates(accent) {
   const { us, gb, all } = getEnglishVoices();
   const accentKey = normalizeAccentKey(accent);
   const preferGb = accentKey === 'en-GB';
@@ -69,10 +69,6 @@ function buildVoiceCandidates(accent, voiceURI) {
   const cachedUri = workingVoiceByAccent.get(accentKey);
   if (cachedUri) {
     pushVoice(all.find((v) => v.voiceURI === cachedUri));
-  }
-
-  if (voiceURI) {
-    pushVoice(all.find((v) => v.voiceURI === voiceURI));
   }
 
   // Prefer remote/natural voices first because local Windows SAPI voices often fail in Edge/WebViews
@@ -151,6 +147,10 @@ async function tryPlayWordAudioFallback(word, { rate, accent, speakId, onStart, 
       };
       audio.onerror = () => {
         if (activeAudio === audio) activeAudio = null;
+        if (settled) {
+          if (speakId === activeSpeakId) onEnd?.();
+          return;
+        }
         finish(false);
       };
       audio
@@ -197,7 +197,6 @@ export function speakText(text, options = {}) {
   const {
     rate = 1.0,
     accent = 'en-US',
-    voiceURI = '',
     audioUrl = '',
     onStart,
     onEnd,
@@ -241,7 +240,7 @@ export function speakText(text, options = {}) {
       return false;
     }
 
-    const candidates = buildVoiceCandidates(accent, voiceURI);
+    const candidates = buildVoiceCandidates(accent);
 
     const runAttempt = (attemptIndex) => {
       if (speakId !== activeSpeakId) return;

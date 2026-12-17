@@ -1,11 +1,15 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Sparkles } from 'lucide-react';
 
 export default function SelectionAskButton({ containerRef, onAskSelection }) {
   const [popup, setPopup] = useState(null);
+  const pressingRef = useRef(false);
 
   useEffect(() => {
+    let timer = null;
+
     const updateSelection = () => {
+      if (pressingRef.current) return;
       const sel = window.getSelection();
       if (!sel || sel.isCollapsed || sel.rangeCount === 0) {
         setPopup(null);
@@ -46,17 +50,37 @@ export default function SelectionAskButton({ containerRef, onAskSelection }) {
       });
     };
 
-    const handleClearOnScroll = () => setPopup(null);
+    const handleSelectionChange = () => {
+      if (pressingRef.current) return;
+      clearTimeout(timer);
+      timer = setTimeout(updateSelection, 120);
+    };
+
+    const handleClearOnScroll = (e) => {
+      if (pressingRef.current) return;
+      const target = e.target;
+      if (
+        target === document ||
+        target === document.documentElement ||
+        target === window ||
+        (containerRef?.current && containerRef.current.contains(target))
+      ) {
+        setPopup(null);
+      }
+    };
 
     document.addEventListener('mouseup', updateSelection);
     document.addEventListener('touchend', updateSelection);
     document.addEventListener('keyup', updateSelection);
+    document.addEventListener('selectionchange', handleSelectionChange);
     window.addEventListener('scroll', handleClearOnScroll, true);
 
     return () => {
+      clearTimeout(timer);
       document.removeEventListener('mouseup', updateSelection);
       document.removeEventListener('touchend', updateSelection);
       document.removeEventListener('keyup', updateSelection);
+      document.removeEventListener('selectionchange', handleSelectionChange);
       window.removeEventListener('scroll', handleClearOnScroll, true);
     };
   }, [containerRef]);
@@ -66,8 +90,15 @@ export default function SelectionAskButton({ containerRef, onAskSelection }) {
   return (
     <button
       type="button"
-      onMouseDown={(e) => e.preventDefault()}
+      onPointerDown={(e) => {
+        e.preventDefault();
+        pressingRef.current = true;
+      }}
+      onPointerCancel={() => {
+        pressingRef.current = false;
+      }}
       onClick={() => {
+        pressingRef.current = false;
         const prompt = `Giải thích nghĩa và cách dùng cụm/từ tiếng Anh "${popup.text}" trong ngữ cảnh câu: "${popup.contextSentence}". Giải thích thật ngắn gọn, dễ hiểu cho người mất gốc TOEIC 0-350.`;
         onAskSelection(prompt, `Cụm từ: "${popup.text}"`);
         window.getSelection()?.removeAllRanges();
