@@ -1,0 +1,254 @@
+import React, { useState } from 'react';
+import {
+  KeyRound,
+  Eye,
+  EyeOff,
+  CheckCircle2,
+  AlertCircle,
+  Download,
+  Upload,
+  Trash2,
+  Bookmark,
+  Loader2,
+  ExternalLink,
+} from 'lucide-react';
+import { testGeminiConnection } from '../utils/gemini';
+import { exportBackupJson, validateBackupData } from '../utils/storage';
+
+export default function SettingsModule({
+  appState,
+  onSaveSettings,
+  onRestoreState,
+  onResetProgress,
+  onDeleteNote,
+}) {
+  const [apiKey, setApiKey] = useState(appState.settings.geminiApiKey || '');
+  const [model, setModel] = useState(appState.settings.geminiModel || 'gemini-4-hydrogen');
+  const [showKey, setShowKey] = useState(false);
+  const [testing, setTesting] = useState(false);
+  const [testResult, setTestResult] = useState(null);
+  const [restoreFeedback, setRestoreFeedback] = useState(null);
+
+  const handleSaveAndTest = async (e) => {
+    e.preventDefault();
+    onSaveSettings({ geminiApiKey: apiKey.trim(), geminiModel: model });
+    setTesting(true);
+    setTestResult(null);
+    const res = await testGeminiConnection(apiKey.trim(), model);
+    setTestResult(res);
+    setTesting(false);
+  };
+
+  const handleSaveOnly = () => {
+    onSaveSettings({ geminiApiKey: apiKey.trim(), geminiModel: model });
+    setTestResult({
+      ok: Boolean(apiKey.trim()),
+      message: apiKey.trim()
+        ? 'Đã lưu API Key vào trình duyệt (localStorage).'
+        : 'Đã xóa API Key khỏi trình duyệt.',
+    });
+  };
+
+  const handleImportBackup = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      const check = validateBackupData(parsed);
+      if (!check.ok) {
+        setRestoreFeedback({ ok: false, message: check.error });
+      } else {
+        onRestoreState(check.state);
+        setApiKey(check.state.settings.geminiApiKey || '');
+        setModel(check.state.settings.geminiModel || 'gemini-4-hydrogen');
+        setRestoreFeedback({ ok: true, message: 'Khôi phục toàn bộ tiến độ và cài đặt thành công!' });
+      }
+    } catch {
+      setRestoreFeedback({ ok: false, message: 'File sao lưu không phải JSON hợp lệ.' });
+    }
+    e.target.value = '';
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Gemini API Key Section */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="flex items-center gap-2">
+          <KeyRound className="h-5 w-5 text-indigo-600" />
+          <h2 className="text-lg font-bold text-slate-900">Cài đặt Gia sư AI TOEIC (Gemini API)</h2>
+        </div>
+        <p className="mt-1 text-sm text-slate-500">
+          API Key chỉ lưu cục bộ trong <code>localStorage</code> trên máy bạn. Lấy key miễn phí tại{' '}
+          <a
+            href="https://aistudio.google.com/apikey"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1 font-semibold text-blue-600 hover:underline"
+          >
+            Google AI Studio <ExternalLink className="h-3.5 w-3.5" />
+          </a>
+          .
+        </p>
+
+        <form onSubmit={handleSaveAndTest} className="mt-4 space-y-3">
+          <div>
+            <label className="block text-xs font-semibold text-slate-700">Gemini API Key</label>
+            <div className="mt-1.5 flex items-center gap-2">
+              <div className="relative flex-1">
+                <input
+                  type={showKey ? 'text' : 'password'}
+                  value={apiKey}
+                  onChange={(e) => setApiKey(e.target.value)}
+                  placeholder="Dán Gemini API Key của bạn vào đây (AIza...)"
+                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 pr-10 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowKey((v) => !v)}
+                  className="absolute top-1/2 right-2.5 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                  aria-label="Hiện/ẩn API Key"
+                >
+                  {showKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="max-w-xs">
+            <label className="block text-xs font-semibold text-slate-700">Model Gemini</label>
+            <select
+              value={model}
+              onChange={(e) => setModel(e.target.value)}
+              className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-blue-500 focus:outline-none"
+            >
+              <option value="gemini-4-hydrogen">gemini-4-hydrogen (Khuyên dùng - Nhanh, cân bằng)</option>
+              <option value="gemini-4-neon">gemini-4-neon (Giải thích chi tiết, thông minh cao)</option>
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Siêu nhanh, tiết kiệm)</option>
+            </select>
+          </div>
+
+          <div className="flex flex-wrap gap-2.5 pt-1">
+            <button
+              type="submit"
+              disabled={testing}
+              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+            >
+              {testing && <Loader2 className="h-4 w-4 animate-spin" />}
+              Lưu & Kiểm tra kết nối
+            </button>
+            <button
+              type="button"
+              onClick={handleSaveOnly}
+              className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              Chỉ lưu Key
+            </button>
+          </div>
+        </form>
+
+        {testResult && (
+          <div
+            className={`mt-3 flex items-start gap-2 rounded-xl p-3 text-xs font-medium sm:text-sm ${
+              testResult.ok ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800'
+            }`}
+          >
+            {testResult.ok ? (
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+            ) : (
+              <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
+            )}
+            <span>{testResult.message}</span>
+          </div>
+        )}
+      </div>
+
+      {/* Backup & Restore Section */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h3 className="text-base font-bold text-slate-900 sm:text-lg">
+          Sao lưu & Khôi phục dữ liệu (Backup / Restore JSON)
+        </h3>
+        <p className="mt-1 text-sm text-slate-500">
+          Xuất toàn bộ tiến độ học, lịch ôn SRS, sổ lỗi sai và sổ tay ra file JSON để chuyển sang điện thoại hoặc máy tính khác.
+        </p>
+
+        <div className="mt-4 flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={() => exportBackupJson(appState)}
+            className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+          >
+            <Download className="h-4 w-4" /> Xuất dữ liệu sao lưu (.json)
+          </button>
+
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+            <Upload className="h-4 w-4" /> Nhập file khôi phục (.json)
+            <input type="file" accept=".json,application/json" onChange={handleImportBackup} className="hidden" />
+          </label>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (window.confirm('Bạn có chắc muốn đặt lại toàn bộ tiến độ học (giữ nguyên API Key)?')) {
+                onResetProgress();
+                setRestoreFeedback({ ok: true, message: 'Đã đặt lại tiến độ học về ban đầu.' });
+              }
+            }}
+            className="inline-flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-700 hover:bg-rose-100"
+          >
+            <Trash2 className="h-4 w-4" /> Đặt lại tiến độ
+          </button>
+        </div>
+
+        {restoreFeedback && (
+          <div
+            className={`mt-3 rounded-xl p-3 text-xs font-medium sm:text-sm ${
+              restoreFeedback.ok ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800'
+            }`}
+          >
+            {restoreFeedback.message}
+          </div>
+        )}
+      </div>
+
+      {/* Saved AI Notebook */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="flex items-center gap-2">
+          <Bookmark className="h-5 w-5 text-blue-600" />
+          <h3 className="text-base font-bold text-slate-900 sm:text-lg">
+            Sổ tay AI đã lưu ({appState.notebook.length})
+          </h3>
+        </div>
+
+        {appState.notebook.length === 0 ? (
+          <p className="mt-2 text-sm text-slate-500">
+            Chưa có ghi chú nào. Khi trò chuyện với Gia sư AI, bấm nút "Lưu vào Sổ tay" để lưu mẹo hay tại đây.
+          </p>
+        ) : (
+          <div className="mt-4 space-y-3">
+            {appState.notebook.map((note) => (
+              <div key={note.id} className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-blue-700">
+                    {note.label} • {new Date(note.createdAt).toLocaleDateString('vi-VN')}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => onDeleteNote(note.id)}
+                    className="rounded-lg p-1 text-slate-400 hover:bg-white hover:text-rose-600"
+                    title="Xóa ghi chú"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+                <p className="mt-1.5 whitespace-pre-wrap text-xs leading-relaxed text-slate-700 sm:text-sm">
+                  {note.content}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

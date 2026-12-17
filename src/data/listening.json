@@ -1,0 +1,168 @@
+[
+  {
+    "id": "l01",
+    "week": 1,
+    "part": 1,
+    "title": "Part 1 - Mô tả tranh #1",
+    "transcript": "A woman is typing on a laptop.",
+    "translation": "Một người phụ nữ đang gõ trên máy tính xách tay.",
+    "audioUrl": "",
+    "keywords": ["woman", "typing", "laptop"]
+  },
+  {
+    "id": "l02",
+    "week": 1,
+    "part": 1,
+    "title": "Part 1 - Mô tả tranh #2",
+    "transcript": "Two men are shaking hands in the office.",
+    "translation": "Hai người đàn ông đang bắt tay nhau trong văn phòng.",
+    "audioUrl": "",
+    "keywords": ["two men", "shaking hands", "office"]
+  },
+  {
+    "id": "l03",
+    "week": 1,
+    "part": 1,
+    "title": "Part 1 - Mô tả tranh #3",
+    "transcript": "The coffee cup is on the desk.",
+    "translation": "Tách cà phê đang ở trên bàn làm việc.",
+    "audioUrl": "",
+    "keywords": ["coffee cup", "on", "desk"]
+  },
+  {
+    "id": "l04",
+    "week": 1,
+    "part": 1,
+    "title": "Part 1 - Mô tả tranh #4",
+    "transcript": "People are sitting around a meeting table.",
+    "translation": "Mọi người đang ngồi quanh một chiếc bàn họp.",
+    "audioUrl": "",
+    "keywords": ["sitting", "around", "meeting table"]
+  },
+  {
+    "id": "l05",
+    "week": 1,
+    "part": 1,
+    "title": "Part 1 - Mô tả tranh #5",
+    "transcript": "A man is holding a document.",
+    "translation": "Một người đàn ông đang cầm một tài liệu.",
+    "audioUrl": "",
+    "keywords": ["man", "holding", "document"]
+  },
+  {
+    "id": "l06",
+    "week": 1,
+    "part": 1,
+    "title": "Part 1 - Mô tả tranh #6",
+    "transcript": "Chairs are placed under the window.",
+    "translation": "Những chiếc ghế được đặt ở phía dưới cửa sổ.",
+    "audioUrl": "",
+    "keywords": ["chairs", "under", "window"]
+  },
+  {
+    "id": "l07",
+    "week": 1,
+    "part": 1,
+    "title": "Part 1 - Mô tả tranh #7",
+    "transcript": "She is looking at a computer screen.",
+    "translation": "Cô ấy đang nhìn vào màn hình máy tính.",
+    "audioUrl": "",
+    "keywords": ["looking at", "computer screen"]
+  },
+  {
+    "id": "l08",
+    "week": 1,
+    "part": 2,
+    "title": "Part 2 - Hỏi đáp (Where)",
+    "transcript": "Where is the meeting room? It is on the second floor.",
+    "questionEn": "Where is the meeting room?",
+    "answerEn": "It is on the second floor.",
+    "translation": "Phòng họp ở đâu? Nó ở trên tầng hai.",
+    "audioUrl": "",
+    "keywords": ["Where", "meeting room", "second floor"]
+  },
+  {
+    "id": "l09",
+    "week": 1,
+    "part": 2,
+    "title": "Part 2 - Hỏi đáp (When)",
+    "transcript": "When does the train arrive? It arrives at ten o'clock.",
+    "questionEn": "When does the train arrive?",
+    "answerEn": "It arrives at ten o'clock.",
+    "translation": "Khi nào tàu đến? Tàu đến lúc 10 giờ.",
+    "audioUrl": "",
+    "keywords": ["When", "arrive", "ten o'clock"]
+  },
+  {
+    "id": "l10",
+    "week": 1,
+    "part": 2,
+    "title": "Part 2 - Hỏi đáp (Who)",
+    "transcript": "Who is our new manager? Mr. Nam from Hanoi.",
+    "questionEn": "Who is our new manager?",
+    "answerEn": "Mr. Nam from Hanoi.",
+    "translation": "Ai là quản lý mới của chúng ta? Anh Nam đến từ Hà Nội.",
+    "audioUrl": "",
+    "keywords": ["Who", "new manager", "Mr. Nam"]
+  },
+  {
+    "id": "l11",
+    "week": 1,
+    "part": 2,
+    "title": "Part 2 - Hỏi đáp (Yes/No)",
+    "transcript": "Are you free this afternoon? Yes, after three p.m.",
+    "questionEn": "Are you free this afternoon?",
+    "answerEn": "Yes, after three p.m.",
+    "translation": "Chiều nay bạn có rảnh không? Có, sau 3 giờ chiều.",
+    "audioUrl": "",
+    "keywords": ["Are you free", "Yes", "three p.m."]
+  },
+  {
+    "id": "l12",
+    "week": 1,
+    "part": 2,
+    "title": "Part 2 - Hỏi đáp (Did)",
+    "transcript": "Did you send the email? Yes, I sent it this morning.",
+    "questionEn": "Did you send the email?",
+    "answerEn": "Yes, I sent it this morning.",
+    "translation": "Bạn đã gửi email chưa? Rồi, tôi đã gửi vào sáng nay.",
+    "audioUrl": "",
+    "keywords": ["Did you send", "email", "this morning"]
+  },
+  {
+    "id": "l13",
+    "week": 1,
+    "part": 2,
+    "title": "Part 2 - Hỏi đáp (Why)",
+    "transcript": "Why was the event canceled? Because of the heavy rain.",
+    "questionEn": "Why was the event canceled?",
+    "answerEn": "Because of the heavy rain.",
+    "translation": "Tại sao sự kiện bị hủy? Bởi vì trời mưa lớn.",
+    "audioUrl": "",
+    "keywords": ["Why", "canceled", "Because"]
+  },
+  {
+    "id": "l14",
+    "week": 1,
+    "part": 2,
+    "title": "Part 2 - Hỏi đáp (Can)",
+    "transcript": "Can you help me print this report? Sure, no problem.",
+    "questionEn": "Can you help me print this report?",
+    "answerEn": "Sure, no problem.",
+    "translation": "Bạn giúp tôi in bản báo cáo này được không? Chắc chắn rồi, không vấn đề gì.",
+    "audioUrl": "",
+    "keywords": ["Can you", "print", "Sure"]
+  },
+  {
+    "id": "l15",
+    "week": 1,
+    "part": 2,
+    "title": "Part 2 - Hỏi đáp (How much)",
+    "transcript": "How much is this receipt? It is twenty dollars.",
+    "questionEn": "How much is this receipt?",
+    "answerEn": "It is twenty dollars.",
+    "translation": "Biên lai này bao nhiêu tiền? Nó là hai mươi đô la.",
+    "audioUrl": "",
+    "keywords": ["How much", "receipt", "twenty dollars"]
+  }
+]

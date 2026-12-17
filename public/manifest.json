@@ -1,0 +1,26 @@
+{
+  "name": "TOEIC 350 - Lộ Trình 12 Tuần",
+  "short_name": "TOEIC 350",
+  "description": "Học TOEIC từ con số 0 lên 350 (Nghe - Đọc) trong 12 tuần với Flashcard SRS, Ngữ pháp Part 5, Luyện nghe Part 1-2 và Gia sư AI.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f8fafc",
+  "theme_color": "#2563eb",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

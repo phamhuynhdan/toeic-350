@@ -1,0 +1,48 @@
+{
+  "targetScore": 350,
+  "dailyPlan": [
+    { "id": "vocab", "label": "Từ vựng SRS", "targetMinutes": 15 },
+    { "id": "grammar", "label": "Ngữ pháp & Part 5", "targetMinutes": 15 },
+    { "id": "listening", "label": "Luyện nghe Part 1-2", "targetMinutes": 15 }
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "Lấy lại gốc",
+      "weekRange": "Tuần 1 - 4",
+      "scoreGoal": "0 → 150 điểm",
+      "color": "blue",
+      "description": "Làm quen 120 từ vựng văn phòng thông dụng, nắm chắc 6 chủ điểm ngữ pháp nền tảng và tập nghe bắt từ khóa câu đơn Part 1."
+    },
+    {
+      "id": "stage-2",
+      "title": "Xây phản xạ",
+      "weekRange": "Tuần 5 - 8",
+      "scoreGoal": "150 → 260 điểm",
+      "color": "indigo",
+      "description": "Mở rộng vốn từ công việc, giải nhanh câu hỏi Part 5 mức dễ trong 20 giây và luyện phản xạ hỏi - đáp Wh- / Yes-No của Part 2."
+    },
+    {
+      "id": "stage-3",
+      "title": "Chạm mốc 350",
+      "weekRange": "Tuần 9 - 12",
+      "scoreGoal": "260 → 350 điểm",
+      "color": "emerald",
+      "description": "Ôn sâu toàn bộ thẻ từ SRS đến hạn, xử lý sạch Sổ lỗi sai ngữ pháp và nghe chép chính tả chuẩn ở tốc độ thực tế 1.0x."
+    }
+  ],
+  "weeks": [
+    { "week": 1, "stageId": "stage-1", "title": "Làm quen văn phòng & Câu đơn", "focus": "30 từ nền tảng, S+V+O, nghe Part 1 tả người" },
+    { "week": 2, "stageId": "stage-1", "title": "Lịch họp & 5 thì cơ bản", "focus": "Từ vựng lịch trình, chia thì hiện tại & quá khứ" },
+    { "week": 3, "stageId": "stage-1", "title": "Nhân sự & Đại từ", "focus": "Phân biệt I/me/my/mine/myself, nghe câu hỏi Ai/Ở đâu" },
+    { "week": 4, "stageId": "stage-1", "title": "Vị trí & Thời gian", "focus": "Giới từ in/on/at/next to, ôn tập chặng 1" },
+    { "week": 5, "stageId": "stage-2", "title": "Mua bán & Hóa đơn", "focus": "Từ vựng đơn hàng, câu hỏi Wh- trong Part 2" },
+    { "week": 6, "stageId": "stage-2", "title": "Nối câu mạch lạc", "focus": "Liên từ and/but/because/so/although, Part 5 dễ" },
+    { "week": 7, "stageId": "stage-2", "title": "Email & Báo cáo", "focus": "Tăng tốc độ nghe 1.0x, tránh bẫy đồng âm Part 2" },
+    { "week": 8, "stageId": "stage-2", "title": "Tổng ôn Part 1-2-5", "focus": "Làm lại Sổ lỗi sai, kiểm tra giữa lộ trình" },
+    { "week": 9, "stageId": "stage-3", "title": "Hoạt động công ty", "focus": "Từ vựng đào tạo & hội thảo, phản xạ Yes/No" },
+    { "week": 10, "stageId": "stage-3", "title": "Khách hàng & Dịch vụ", "focus": "Nghe chép câu dài 8-10 từ, mẹo loại trừ Part 5" },
+    { "week": 11, "stageId": "stage-3", "title": "Siết chặt lỗ hổng", "focus": "Xóa sạch Sổ lỗi sai, ôn thẻ Khó/Quên" },
+    { "week": 12, "stageId": "stage-3", "title": "Về đích 350 TOEIC", "focus": "Ôn tổng hợp Nghe - Đọc tốc độ chuẩn" }
+  ]
+}

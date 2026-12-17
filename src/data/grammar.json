@@ -1,0 +1,553 @@
+[
+  {
+    "id": "g1",
+    "order": 1,
+    "shortTitle": "Câu đơn & 4 từ loại",
+    "title": "Bài 1: Cấu trúc câu đơn (S+V+O) & 4 từ loại chính",
+    "summary": "Một câu tiếng Anh cơ bản luôn đi theo thứ tự: Chủ ngữ (Ai/Cái gì) + Động từ (Làm gì) + Tân ngữ (Tác động lên ai/cái gì). Chỉ cần biết chỗ trống đang thiếu loại từ nào, bạn có thể chọn đúng đáp án Part 5 mà không cần dịch hết câu.",
+    "table": {
+      "headers": ["Từ loại", "Vai trò dễ nhớ", "Vị trí thường gặp", "Ví dụ (đuôi hay gặp)"],
+      "rows": [
+        ["Danh từ (N)", "Chỉ người, vật, việc", "Sau a/an/the, sau tính từ, làm S hoặc O", "manager, meeting (-tion, -ment)"],
+        ["Động từ (V)", "Chỉ hành động, trạng thái", "Đứng ngay sau Chủ ngữ (S)", "send, work, confirm (-ize, -ate)"],
+        ["Tính từ (Adj)", "Miêu tả tính chất", "Đứng trước Danh từ hoặc sau am/is/are", "new, busy, careful (-ful, -able)"],
+        ["Trạng từ (Adv)", "Miêu tả cách thức/mức độ", "Đứng trước Adj, đầu câu, hoặc bổ nghĩa cho V", "quickly, carefully (thường có -ly)"]
+      ]
+    },
+    "examples": [
+      { "en": "The manager sends an important email.", "vi": "Người quản lý gửi một email quan trọng.", "note": "manager (N) = S, sends (V), important (Adj) đứng trước email (N)" },
+      { "en": "She speaks clearly.", "vi": "Cô ấy nói chuyện rõ ràng.", "note": "clearly (Adv) bổ nghĩa cho động từ speaks" }
+    ],
+    "tips": [
+      "Thấy mạo từ a / an / the + ___ + Danh từ → Chọn ngay Tính từ.",
+      "Thấy S + V + O đầy đủ rồi mà vẫn còn chỗ trống cuối câu → Thường chọn Trạng từ (-ly)."
+    ],
+    "questions": [
+      {
+        "id": "g1-q1",
+        "lessonId": "g1",
+        "sentence": "Ms. Lan is a very _______ manager in our company.",
+        "options": ["help", "helpful", "helpfully", "helped"],
+        "correctIndex": 1,
+        "explanation": {
+          "translation": "Cô Lan là một người quản lý rất hay giúp đỡ trong công ty của chúng tôi.",
+          "signal": "Trước chỗ trống có 'a very', ngay sau chỗ trống là danh từ 'manager'. Giữa 'a' và danh từ cần một Tính từ.",
+          "trapReason": "help là động từ/danh từ, helpfully là trạng từ (-ly), helped là động từ quá khứ — đều không đứng giữa 'a very' và danh từ.",
+          "quickTip": "Công thức vàng: a/an/the + (very) + Tính từ + Danh từ."
+        }
+      },
+      {
+        "id": "g1-q2",
+        "lessonId": "g1",
+        "sentence": "Please read the safety instructions _______ before using this machine.",
+        "options": ["care", "careful", "carefully", "caring"],
+        "correctIndex": 2,
+        "explanation": {
+          "translation": "Vui lòng đọc kỹ hướng dẫn an toàn trước khi sử dụng máy này.",
+          "signal": "Câu đã đủ Động từ (read) + Tân ngữ (the safety instructions), cần từ chỉ cách thức cho hành động 'đọc' → dùng Trạng từ.",
+          "trapReason": "careful là tính từ (chỉ đi trước danh từ hoặc sau be), còn care và caring không bổ nghĩa cho động từ thường 'read'.",
+          "quickTip": "Bổ nghĩa cho hành động (đọc thế nào? đọc cẩn thận) → chọn đuôi -ly."
+        }
+      },
+      {
+        "id": "g1-q3",
+        "lessonId": "g1",
+        "sentence": "The new _______ will start working in the sales team next Monday.",
+        "options": ["employ", "employee", "employed", "employing"],
+        "correctIndex": 1,
+        "explanation": {
+          "translation": "Nhân viên mới sẽ bắt đầu làm việc trong đội bán hàng vào thứ Hai tới.",
+          "signal": "Cụm 'The new ___' đứng làm chủ ngữ trước động từ 'will start', nên cần một Danh từ chỉ người.",
+          "trapReason": "employ là động từ (thuê mướn), employed/employing không phải danh từ chỉ nhân viên làm việc.",
+          "quickTip": "Sau 'The + Tính từ' luôn cần một Danh từ."
+        }
+      },
+      {
+        "id": "g1-q4",
+        "lessonId": "g1",
+        "sentence": "All guests must _______ their tickets at the main entrance.",
+        "options": ["show", "showing", "shown", "shower"],
+        "correctIndex": 0,
+        "explanation": {
+          "translation": "Tất cả khách mời phải xuất trình vé tại cổng chính.",
+          "signal": "Sau từ 'must' (phải) luôn dùng Động từ nguyên mẫu (không chia s, ing, ed).",
+          "trapReason": "showing/shown là dạng chia động từ sai sau 'must', còn shower là danh từ (vòi sen) sai nghĩa hoàn toàn.",
+          "quickTip": "Sau can / must / will / should + Động từ giữ nguyên."
+        }
+      },
+      {
+        "id": "g1-q5",
+        "lessonId": "g1",
+        "sentence": "The training room looks very _______ and bright today.",
+        "options": ["clean", "cleanly", "cleanliness", "cleaner"],
+        "correctIndex": 0,
+        "explanation": {
+          "translation": "Phòng đào tạo hôm nay trông rất sạch sẽ và sáng sủa.",
+          "signal": "Từ 'and' nối hai từ cùng loại; phía sau 'and' là tính từ 'bright' (sáng sủa), và sau 'looks' cần Tính từ.",
+          "trapReason": "cleanly là trạng từ, cleanliness là danh từ, cleaner là danh từ/so sánh hơn (không khớp cặp với 'bright').",
+          "quickTip": "Thấy chữ 'and' → hai bên phải cùng loại từ (Adj and Adj)."
+        }
+      }
+    ]
+  },
+  {
+    "id": "g2",
+    "order": 2,
+    "shortTitle": "5 thì cơ bản",
+    "title": "Bài 2: 5 thì cơ bản thường gặp nhất ở mức 350",
+    "summary": "Không cần học hết 12 thì rối rắm. Ở mục tiêu 350 TOEIC, bạn chỉ cần nắm chắc 5 thì hay ra nhất dựa vào chữ chỉ thời gian (hôm nay, hôm qua, ngày mai, đang diễn ra, từ trước tới nay).",
+    "table": {
+      "headers": ["Tên thì", "Công thức gọn", "Dấu hiệu nhận biết", "Ví dụ"],
+      "rows": [
+        ["Hiện tại đơn", "V / V-s / V-es", "every day, always, usually", "The office opens at 8 a.m."],
+        ["Hiện tại tiếp diễn", "am/is/are + V-ing", "now, at the moment, Look!", "She is writing an email now."],
+        ["Quá khứ đơn", "V-ed / cột 2", "yesterday, last week, ago, in 2022", "We finished the project yesterday."],
+        ["Tương lai đơn", "will + V nguyên mẫu", "tomorrow, next week, soon", "They will arrive tomorrow."],
+        ["Hiện tại hoàn thành", "have/has + V3/ed", "since, for, already, yet, recently", "He has worked here for 3 years."]
+      ]
+    },
+    "examples": [
+      { "en": "Mr. Nam sent the invoice yesterday.", "vi": "Anh Nam đã gửi hóa đơn vào hôm qua.", "note": "Có 'yesterday' → dùng Quá khứ đơn (sent)." },
+      { "en": "We have lived here since 2020.", "vi": "Chúng tôi đã sống ở đây từ năm 2020.", "note": "Có 'since + mốc thời gian' → dùng have + V3/ed." }
+    ],
+    "tips": [
+      "Nhìn cuối câu trước tiên: có yesterday/last → quá khứ (-ed); có tomorrow/next → will + V.",
+      "Thấy 'for + khoảng thời gian' hoặc 'since + mốc năm' → nghĩ ngay tới have/has + V3/ed."
+    ],
+    "questions": [
+      {
+        "id": "g2-q1",
+        "lessonId": "g2",
+        "sentence": "The team _______ the new office furniture yesterday afternoon.",
+        "options": ["order", "orders", "ordered", "will order"],
+        "correctIndex": 2,
+        "explanation": {
+          "translation": "Cả nhóm đã đặt mua đồ nội thất văn phòng mới vào chiều hôm qua.",
+          "signal": "Cuối câu có từ 'yesterday afternoon' (chiều hôm qua) → dấu hiệu rõ ràng của Quá khứ đơn.",
+          "trapReason": "order/orders là hiện tại, will order là tương lai — không đi với 'hôm qua'.",
+          "quickTip": "Hễ thấy yesterday / last / ago → chọn động từ quá khứ (-ed)."
+        }
+      },
+      {
+        "id": "g2-q2",
+        "lessonId": "g2",
+        "sentence": "Our company _______ a new branch in Da Nang next month.",
+        "options": ["opened", "opens", "will open", "has opened"],
+        "correctIndex": 2,
+        "explanation": {
+          "translation": "Công ty chúng tôi sẽ mở một chi nhánh mới tại Đà Nẵng vào tháng tới.",
+          "signal": "Cuối câu có 'next month' (tháng tới) → sự việc chưa xảy ra, dùng Tương lai đơn.",
+          "trapReason": "opened và has opened là việc đã làm rồi, opens là thói quen lặp lại.",
+          "quickTip": "Thấy tomorrow / next + thời gian → chọn will + V."
+        }
+      },
+      {
+        "id": "g2-q3",
+        "lessonId": "g2",
+        "sentence": "Please be quiet; the manager _______ to a client on the phone right now.",
+        "options": ["talks", "talked", "is talking", "will talk"],
+        "correctIndex": 2,
+        "explanation": {
+          "translation": "Vui lòng giữ yên lặng; quản lý hiện đang nói chuyện với khách hàng qua điện thoại.",
+          "signal": "Có cụm 'right now' (ngay lúc này) và câu nhắc 'Please be quiet' → việc đang diễn ra ngay bây giờ.",
+          "trapReason": "talks chỉ thói quen hằng ngày, talked là quá khứ, will talk là tương lai.",
+          "quickTip": "Thấy now / right now / at the moment → chọn am/is/are + V-ing."
+        }
+      },
+      {
+        "id": "g2-q4",
+        "lessonId": "g2",
+        "sentence": "The shuttle bus usually _______ at Gate 2 every morning.",
+        "options": ["arrives", "arrived", "is arriving", "will arrive"],
+        "correctIndex": 0,
+        "explanation": {
+          "translation": "Xe buýt đưa đón thường đến ở Cổng 2 vào mỗi buổi sáng.",
+          "signal": "Có 'usually' (thường xuyên) và 'every morning' (mỗi sáng) → thói quen lặp lại, dùng Hiện tại đơn. Chủ ngữ 'The shuttle bus' là số ít nên thêm -s.",
+          "trapReason": "arrived là quá khứ, is arriving là đang lúc này, will arrive là tương lai.",
+          "quickTip": "Every + thời gian hoặc usually/always → Hiện tại đơn (chủ ngữ ít nhớ thêm s)."
+        }
+      },
+      {
+        "id": "g2-q5",
+        "lessonId": "g2",
+        "sentence": "Ms. Hoa _______ in this department for five years.",
+        "options": ["works", "worked", "has worked", "is working"],
+        "correctIndex": 2,
+        "explanation": {
+          "translation": "Cô Hoa đã làm việc ở phòng ban này được 5 năm rồi.",
+          "signal": "Có cụm 'for five years' (trong khoảng 5 năm) → diễn tả việc bắt đầu trong quá khứ và kéo dài đến hiện tại.",
+          "trapReason": "works không đi với 'for 5 years', worked nghĩa là đã nghỉ hẳn rồi.",
+          "quickTip": "Thấy for + khoảng thời gian hoặc since + mốc năm → chọn have/has + V3/ed."
+        }
+      }
+    ]
+  },
+  {
+    "id": "g3",
+    "order": 3,
+    "shortTitle": "Đại từ (I/me/my...)",
+    "title": "Bài 3: Đại từ nhân xưng, sở hữu & phản thân",
+    "summary": "Đây là dạng câu hỏi dễ lấy điểm nhất trong Part 5. Bạn chỉ cần nhìn từ đứng trước và đứng sau chỗ trống để biết cần chọn dạng nào trong bảng 5 cột dưới đây.",
+    "table": {
+      "headers": ["Chủ ngữ (đứng đầu câu)", "Tân ngữ (sau V / giới từ)", "Tính từ sở hữu (+ N)", "Đại từ sở hữu (đứng một mình)", "Phản thân (tự làm)"],
+      "rows": [
+        ["I (tôi)", "me", "my (+ N)", "mine", "myself"],
+        ["you (bạn)", "you", "your (+ N)", "yours", "yourself"],
+        ["he (anh ấy)", "him", "his (+ N)", "his", "himself"],
+        ["she (cô ấy)", "her", "her (+ N)", "hers", "herself"],
+        ["they (họ)", "them", "their (+ N)", "theirs", "themselves"],
+        ["we (chúng tôi)", "us", "our (+ N)", "ours", "ourselves"]
+      ]
+    },
+    "examples": [
+      { "en": "Call me if you need help.", "vi": "Gọi cho tôi nếu bạn cần giúp đỡ.", "note": "Sau động từ 'Call' dùng Tân ngữ 'me'." },
+      { "en": "I fixed the printer myself.", "vi": "Tôi tự sửa máy in một mình.", "note": "Câu đã đủ nghĩa, cuối câu nhấn mạnh tự làm → dùng 'myself'." }
+    ],
+    "tips": [
+      "Sau chỗ trống có Danh từ → chọn ngay cột 3 (my, your, his, her, their, our).",
+      "Trước chỗ trống có Động từ hoặc Giới từ (for, to, with, at...) và sau đó hết câu → chọn cột 2 (me, him, her, them, us)."
+    ],
+    "questions": [
+      {
+        "id": "g3-q1",
+        "lessonId": "g3",
+        "sentence": "Please send _______ weekly report before 5 p.m. today.",
+        "options": ["you", "your", "yours", "yourself"],
+        "correctIndex": 1,
+        "explanation": {
+          "translation": "Vui lòng gửi bản báo cáo tuần của bạn trước 5 giờ chiều nay.",
+          "signal": "Ngay sau chỗ trống là cụm danh từ 'weekly report' (báo cáo tuần) → cần Tính từ sở hữu đứng trước danh từ.",
+          "trapReason": "you, yours, yourself đều đứng một mình, không đi kèm trực tiếp trước danh từ 'report'.",
+          "quickTip": "Thấy Danh từ ngay sau chỗ trống → chọn my / your / his / her / our / their."
+        }
+      },
+      {
+        "id": "g3-q2",
+        "lessonId": "g3",
+        "sentence": "The manager asked _______ to organize the meeting room.",
+        "options": ["we", "our", "us", "ours"],
+        "correctIndex": 2,
+        "explanation": {
+          "translation": "Người quản lý đã nhờ chúng tôi sắp xếp phòng họp.",
+          "signal": "Chỗ trống đứng ngay sau động từ 'asked' (đã nhờ/hỏi) → cần Tân ngữ.",
+          "trapReason": "we chỉ làm chủ ngữ đầu câu, our phải có danh từ theo sau, ours dùng thay thế cho danh từ.",
+          "quickTip": "Sau Động từ hoặc Giới từ → dùng Tân ngữ (me, us, him, her, them)."
+        }
+      },
+      {
+        "id": "g3-q3",
+        "lessonId": "g3",
+        "sentence": "_______ will visit the factory in Binh Duong tomorrow morning.",
+        "options": ["They", "Them", "Their", "Theirs"],
+        "correctIndex": 0,
+        "explanation": {
+          "translation": "Họ sẽ đến thăm nhà máy ở Bình Dương vào sáng mai.",
+          "signal": "Chỗ trống đứng ngay đầu câu, trước động từ 'will visit' → vị trí Chủ ngữ.",
+          "trapReason": "Them là tân ngữ, Their thiếu danh từ đi kèm, Theirs không làm chủ ngữ ở đây.",
+          "quickTip": "Đứng đầu câu trước Động từ → chọn cột Chủ ngữ (I, You, He, She, We, They)."
+        }
+      },
+      {
+        "id": "g3-q4",
+        "lessonId": "g3",
+        "sentence": "Mr. Minh repaired the broken chair by _______.",
+        "options": ["he", "him", "his", "himself"],
+        "correctIndex": 3,
+        "explanation": {
+          "translation": "Anh Minh đã tự mình sửa chiếc ghế bị hỏng.",
+          "signal": "Có cụm 'by ___' ở cuối câu và chủ ngữ là 'Mr. Minh' (nam, số ít) → mang nghĩa 'tự một mình làm'.",
+          "trapReason": "by + he/him/his không đúng cấu trúc chỉ sự tự làm; by himself = tự anh ấy làm.",
+          "quickTip": "Cụm cố định: by + myself/himself/herself/themselves = tự làm."
+        }
+      },
+      {
+        "id": "g3-q5",
+        "lessonId": "g3",
+        "sentence": "My laptop is black, and _______ is silver.",
+        "options": ["her", "she", "hers", "herself"],
+        "correctIndex": 2,
+        "explanation": {
+          "translation": "Laptop của tôi màu đen, còn cái của cô ấy màu bạc.",
+          "signal": "Cần một từ thay cho cụm 'her laptop' đứng trước động từ 'is' → dùng Đại từ sở hữu.",
+          "trapReason": "her phải có danh từ theo sau, she nghĩa là 'cô ấy' (người không thể có màu bạc), herself là phản thân.",
+          "quickTip": "Khi không muốn lặp lại danh từ 'của cô ấy/của bạn' → chọn hers / yours / mine."
+        }
+      }
+    ]
+  },
+  {
+    "id": "g4",
+    "order": 4,
+    "shortTitle": "Giới từ nơi chốn & thời gian",
+    "title": "Bài 4: Giới từ nơi chốn & thời gian (in, on, at, under, next to, behind...)",
+    "summary": "Giới từ xuất hiện ở cả Part 1 (mô tả vị trí đồ vật/người trong tranh), Part 2 (hỏi Khi nào/Ở đâu) và Part 5. Chỉ cần nhớ quy tắc phễu từ nhỏ đến lớn cho in / on / at và nghĩa của vài giới từ vị trí.",
+    "table": {
+      "headers": ["Giới từ", "Dùng cho Thời gian", "Dùng cho Nơi chốn / Vị trí", "Ví dụ"],
+      "rows": [
+        ["at", "Giờ cụ thể (at 9 a.m., at noon)", "Điểm cụ thể (at the desk, at Gate 2)", "The class starts at 8:30."],
+        ["on", "Thứ, ngày (on Monday, on May 5)", "Trên bề mặt (on the table, on the floor)", "The cup is on the desk."],
+        ["in", "Tháng, năm, mùa, buổi (in July, in 2026)", "Bên trong không gian kín (in the room, in Hanoi)", "She works in the office."],
+        ["under / behind / next to", "Không dùng cho thời gian", "under (bên dưới), behind (phía sau), next to (bên cạnh)", "The bag is under the chair."]
+      ]
+    },
+    "examples": [
+      { "en": "The printer is next to the window.", "vi": "Máy in ở ngay bên cạnh cửa sổ.", "note": "next to = bên cạnh (rất hay gặp trong Part 1)." },
+      { "en": "Our meeting is on Friday morning.", "vi": "Cuộc họp của chúng ta vào sáng thứ Sáu.", "note": "Hễ có Thứ (Friday) → luôn dùng 'on'." }
+    ],
+    "tips": [
+      "Thời gian: Giờ dùng AT — Ngày/Thứ dùng ON — Tháng/Năm dùng IN.",
+      "Vị trí Part 1: trên bàn (on), dưới ghế (under), cạnh nhau (next to), đằng sau (behind)."
+    ],
+    "questions": [
+      {
+        "id": "g4-q1",
+        "lessonId": "g4",
+        "sentence": "The weekly staff meeting starts _______ 9:30 a.m. every Monday.",
+        "options": ["in", "on", "at", "under"],
+        "correctIndex": 2,
+        "explanation": {
+          "translation": "Cuộc họp nhân viên hằng tuần bắt đầu lúc 9:30 sáng mỗi thứ Hai.",
+          "signal": "Ngay sau chỗ trống là giờ cụ thể '9:30 a.m.' → luôn đi với giới từ 'at'.",
+          "trapReason": "on dùng cho thứ/ngày, in dùng cho tháng/năm, under nghĩa là bên dưới (chỉ vị trí).",
+          "quickTip": "Thấy giờ giấc (9:30, 8 o'clock, noon) → chọn ngay AT."
+        }
+      },
+      {
+        "id": "g4-q2",
+        "lessonId": "g4",
+        "sentence": "Please put the signed contract _______ my desk before you leave.",
+        "options": ["at", "in", "on", "behind"],
+        "correctIndex": 2,
+        "explanation": {
+          "translation": "Vui lòng đặt hợp đồng đã ký lên trên bàn làm việc của tôi trước khi bạn về.",
+          "signal": "Đặt giấy tờ lên bề mặt phẳng của cái bàn ('my desk') → dùng 'on'.",
+          "trapReason": "in là bên trong hộp/phòng, at chỉ vị trí đứng tại bàn (không phải đặt đồ lên mặt bàn), behind là phía sau.",
+          "quickTip": "Đặt vật gì lên bề mặt (bàn, tường, sàn) → dùng ON."
+        }
+      },
+      {
+        "id": "g4-q3",
+        "lessonId": "g4",
+        "sentence": "The new shopping mall will open _______ October.",
+        "options": ["on", "in", "at", "next to"],
+        "correctIndex": 1,
+        "explanation": {
+          "translation": "Trung tâm mua sắm mới sẽ khai trương vào tháng Mười.",
+          "signal": "Sau chỗ trống chỉ có tháng 'October' (không kèm ngày cụ thể) → dùng 'in'.",
+          "trapReason": "Nếu có ngày cụ thể như 'October 15' mới dùng on; at chỉ dùng cho giờ.",
+          "quickTip": "Chỉ có Tháng hoặc Năm đứng một mình → chọn IN."
+        }
+      },
+      {
+        "id": "g4-q4",
+        "lessonId": "g4",
+        "sentence": "The parking lot is located right _______ the main office building.",
+        "options": ["behind", "at", "on", "during"],
+        "correctIndex": 0,
+        "explanation": {
+          "translation": "Bãi đỗ xe nằm ngay phía sau tòa nhà văn phòng chính.",
+          "signal": "Nói về vị trí của bãi xe so với tòa nhà ('right ___ the building') → 'behind' (phía sau) hợp nghĩa và ngữ pháp nhất.",
+          "trapReason": "during nghĩa là 'trong suốt (thời gian)', còn at/on không dùng sau 'right' để chỉ phía sau tòa nhà.",
+          "quickTip": "Mô tả vị trí hai vật cạnh nhau: next to (bên cạnh), behind (phía sau), in front of (phía trước)."
+        }
+      },
+      {
+        "id": "g4-q5",
+        "lessonId": "g4",
+        "sentence": "Our training workshop will take place _______ Tuesday, June 10.",
+        "options": ["in", "at", "on", "under"],
+        "correctIndex": 2,
+        "explanation": {
+          "translation": "Buổi tập huấn của chúng tôi sẽ diễn ra vào thứ Ba, ngày 10 tháng 6.",
+          "signal": "Có Thứ ('Tuesday') và Ngày cụ thể ('June 10') → dùng 'on'.",
+          "trapReason": "in chỉ dùng khi chỉ có tháng/năm mà không có ngày; at chỉ dùng cho giờ.",
+          "quickTip": "Hễ thấy Thứ hoặc Ngày cụ thể → luôn chọn ON."
+        }
+      }
+    ]
+  },
+  {
+    "id": "g5",
+    "order": 5,
+    "shortTitle": "Câu hỏi Wh- & Yes/No",
+    "title": "Bài 5: Câu hỏi Wh- & Yes/No (Chìa khóa ăn điểm Part 2)",
+    "summary": "Part 2 TOEIC có 25 câu hỏi - đáp. Mẹo lớn nhất cho người mới: nghe thật kỹ 1-2 từ đầu tiên của câu hỏi (Who, Where, When, Why, How hay Do/Is/Can) để biết câu trả lời hợp lý và loại ngay đáp án Yes/No sai chỗ.",
+    "table": {
+      "headers": ["Từ để hỏi", "Nghĩa đơn giản", "Kiểu trả lời đúng", "Bẫy hay gặp ở Part 2"],
+      "rows": [
+        ["Who...?", "Ai?", "Tên người, chức vụ (Mr. Nam / The manager)", "Trả lời Yes/No là SAI ngay"],
+        ["Where...?", "Ở đâu?", "Nơi chốn (In Room 2 / On the desk)", "Trả lời giờ giấc là SAI"],
+        ["When...?", "Khi nào?", "Thời gian (At 3 p.m. / Next Monday)", "Trả lời địa điểm là SAI"],
+        ["Why...?", "Tại sao?", "Lý do (Because... / To + V...)", "Trả lời Yes/No là SAI"],
+        ["Do / Is / Can...?", "Có... không?", "Yes/No hoặc trả lời thẳng thông tin", "Lặp lại y nguyên từ trong câu hỏi để bẫy"]
+      ]
+    },
+    "examples": [
+      { "en": "Where is the printer? — It's next to the door.", "vi": "Máy in ở đâu? — Nó ở cạnh cửa ra vào.", "note": "Hỏi Where → trả lời nơi chốn." },
+      { "en": "Do you have a pen? — Yes, here you go.", "vi": "Bạn có bút không? — Có, của bạn đây.", "note": "Câu hỏi Yes/No bắt đầu bằng Do/Is/Are/Can." }
+    ],
+    "tips": [
+      "Câu hỏi bắt đầu bằng Wh- (Who, Where, When, What, Why, How) → KHÔNG BAO GIỜ trả lời bằng Yes hoặc No.",
+      "Nghe kỹ 2 từ đầu câu hỏi đã giải quyết được 70% câu dễ trong Part 2."
+    ],
+    "questions": [
+      {
+        "id": "g5-q1",
+        "lessonId": "g5",
+        "sentence": "_______ will lead the new marketing project next week? — Ms. Linh will.",
+        "options": ["Where", "Who", "When", "Why"],
+        "correctIndex": 1,
+        "explanation": {
+          "translation": "Ai sẽ dẫn dắt dự án tiếp thị mới vào tuần tới? — Cô Linh sẽ làm.",
+          "signal": "Câu trả lời là tên người ('Ms. Linh will') → từ để hỏi phải là 'Who' (Ai).",
+          "trapReason": "Where hỏi nơi chốn, When hỏi thời gian, Why hỏi lý do — không khớp với tên người.",
+          "quickTip": "Thấy câu trả lời là tên người (Mr./Ms.) hoặc phòng ban → hỏi bằng WHO."
+        }
+      },
+      {
+        "id": "g5-q2",
+        "lessonId": "g5",
+        "sentence": "_______ is the conference room? — It is on the second floor.",
+        "options": ["Who", "When", "Where", "How many"],
+        "correctIndex": 2,
+        "explanation": {
+          "translation": "Phòng hội nghị ở đâu? — Nó ở trên tầng hai.",
+          "signal": "Câu trả lời chỉ vị trí ('on the second floor') → từ để hỏi phải là 'Where' (Ở đâu).",
+          "trapReason": "Who hỏi người, When hỏi lúc nào, How many hỏi số lượng.",
+          "quickTip": "Trả lời có in/on/at + địa điểm → câu hỏi luôn bắt đầu bằng WHERE."
+        }
+      },
+      {
+        "id": "g5-q3",
+        "lessonId": "g5",
+        "sentence": "_______ does the train arrive? — At 4:15 p.m.",
+        "options": ["When", "Who", "Where", "Why"],
+        "correctIndex": 0,
+        "explanation": {
+          "translation": "Khi nào tàu đến? — Lúc 4 giờ 15 chiều.",
+          "signal": "Câu trả lời là thời gian ('At 4:15 p.m.') → hỏi bằng 'When' (Khi nào).",
+          "trapReason": "Where là ở đâu, Who là ai, Why là tại sao.",
+          "quickTip": "Câu trả lời có giờ, thứ, ngày, tháng → hỏi bằng WHEN."
+        }
+      },
+      {
+        "id": "g5-q4",
+        "lessonId": "g5",
+        "sentence": "_______ you finish the report yet? — Yes, I emailed it an hour ago.",
+        "options": ["Are", "Did", "Does", "Is"],
+        "correctIndex": 1,
+        "explanation": {
+          "translation": "Bạn đã làm xong báo cáo chưa? — Rồi, tôi đã gửi email cách đây 1 tiếng.",
+          "signal": "Chủ ngữ là 'you' và có động từ thường 'finish' (không chia), câu trả lời ở quá khứ ('an hour ago') → dùng 'Did'.",
+          "trapReason": "Are/Is đi với V-ing hoặc tính từ/danh từ, không đứng trước động từ nguyên mẫu 'finish'; Does không đi với 'you'.",
+          "quickTip": "Hỏi với Động từ thường (finish, go, have) + you → dùng Do hoặc Did."
+        }
+      },
+      {
+        "id": "g5-q5",
+        "lessonId": "g5",
+        "sentence": "_______ was the flight delayed? — Because of heavy rain.",
+        "options": ["What", "When", "Why", "Where"],
+        "correctIndex": 2,
+        "explanation": {
+          "translation": "Tại sao chuyến bay bị hoãn? — Vì trời mưa lớn.",
+          "signal": "Câu trả lời bắt đầu bằng 'Because of...' (Bởi vì...) → câu hỏi lý do dùng 'Why'.",
+          "trapReason": "What hỏi cái gì, When hỏi khi nào, Where hỏi ở đâu.",
+          "quickTip": "Thấy Because / Because of trong câu trả lời → hỏi bằng WHY."
+        }
+      }
+    ]
+  },
+  {
+    "id": "g6",
+    "order": 6,
+    "shortTitle": "Liên từ cơ bản",
+    "title": "Bài 6: Liên từ cơ bản (and, but, because, so, although)",
+    "summary": "Liên từ là những từ nối giúp ghép hai vế câu lại với nhau. Chỉ cần hiểu 5 từ nối cơ bản dưới đây theo nghĩa tiếng Việt tự nhiên, bạn sẽ làm gọn các câu Part 5 dạng nối mệnh đề.",
+    "table": {
+      "headers": ["Liên từ", "Nghĩa tiếng Việt", "Mối quan hệ 2 vế", "Ví dụ"],
+      "rows": [
+        ["and", "và", "Thêm ý cùng chiều", "I checked the email and replied."],
+        ["but", "nhưng", "Trái ngược ý nhau (đứng giữa câu)", "The room is small, but it is clean."],
+        ["although", "mặc dù", "Nhượng bộ trái ngược (không đi chung với 'but')", "Although it rained, we went to work."],
+        ["because", "bởi vì", "Đứng trước vế chỉ Nguyên nhân", "She stayed late because she was busy."],
+        ["so", "cho nên, vì vậy", "Đứng trước vế chỉ Kết quả", "He was tired, so he went home early."]
+      ]
+    },
+    "examples": [
+      { "en": "The office was closed, so I came back home.", "vi": "Văn phòng đóng cửa rồi, vì vậy tôi quay về nhà.", "note": "Vế 1 là nguyên nhân → 'so' + vế 2 là kết quả." },
+      { "en": "Although the task was hard, he finished on time.", "vi": "Mặc dù công việc khó, anh ấy vẫn hoàn thành đúng hạn.", "note": "Không bao giờ dùng cả Although và But trong cùng một câu." }
+    ],
+    "tips": [
+      "Nhớ phân biệt: BECAUSE + Lý do; SO + Kết quả.",
+      "Trong tiếng Anh: đã có ALTHOUGH thì KHÔNG có BUT (khác với tiếng Việt hay nói 'mặc dù... nhưng...')."
+    ],
+    "questions": [
+      {
+        "id": "g6-q1",
+        "lessonId": "g6",
+        "sentence": "The meeting was canceled _______ the manager was sick.",
+        "options": ["so", "but", "because", "and"],
+        "correctIndex": 2,
+        "explanation": {
+          "translation": "Cuộc họp đã bị hủy bởi vì người quản lý bị ốm.",
+          "signal": "Vế sau ('the manager was sick') là lý do dẫn tới việc hủy họp ở vế trước → dùng 'because' (bởi vì).",
+          "trapReason": "so đứng trước kết quả (ngược chiều), but chỉ sự trái ngược, and chỉ sự liệt kê.",
+          "quickTip": "Hỏi thầm 'Tại sao lại bị hủy?' → trả lời được bằng vế sau → chọn BECAUSE."
+        }
+      },
+      {
+        "id": "g6-q2",
+        "lessonId": "g6",
+        "sentence": "It started to rain heavily, _______ we moved the event indoors.",
+        "options": ["because", "although", "so", "but"],
+        "correctIndex": 2,
+        "explanation": {
+          "translation": "Trời bắt đầu mưa to, vì vậy chúng tôi chuyển sự kiện vào trong nhà.",
+          "signal": "Vế đầu là nguyên nhân (mưa to), vế sau là kết quả hành động (chuyển vào trong nhà) → dùng 'so' (vì vậy).",
+          "trapReason": "because phải đứng trước nguyên nhân, but/although dùng cho 2 ý trái ngược.",
+          "quickTip": "Nguyên nhân, dấu phẩy (,) + SO + Kết quả."
+        }
+      },
+      {
+        "id": "g6-q3",
+        "lessonId": "g6",
+        "sentence": "The new laptop is expensive, _______ it works very fast.",
+        "options": ["but", "so", "because", "or"],
+        "correctIndex": 0,
+        "explanation": {
+          "translation": "Chiếc laptop mới đắt tiền, nhưng nó chạy rất nhanh.",
+          "signal": "Hai vế mang ý đối lập nhau: một bên là điểm trừ ('expensive' - đắt), một bên là điểm cộng ('works fast' - chạy nhanh) → dùng 'but'.",
+          "trapReason": "so và because chỉ nguyên nhân-kết quả, or mang nghĩa 'hoặc'.",
+          "quickTip": "Một vế chê - một vế khen (trái ngược) → chọn BUT."
+        }
+      },
+      {
+        "id": "g6-q4",
+        "lessonId": "g6",
+        "sentence": "_______ the traffic was heavy, Ms. Trang arrived at the office on time.",
+        "options": ["Because", "So", "Although", "And"],
+        "correctIndex": 2,
+        "explanation": {
+          "translation": "Mặc dù đường kẹt xe đông đúc, chị Trang vẫn đến văn phòng đúng giờ.",
+          "signal": "Kẹt xe (đáng lẽ đến muộn) nhưng lại 'arrived on time' (đến đúng giờ) → hai vế trái ngược nhau, từ nối đứng đầu câu → dùng 'Although'.",
+          "trapReason": "Because không hợp nghĩa (không thể vì kẹt xe mà đến đúng giờ); So và And không đứng đầu câu kiểu này.",
+          "quickTip": "Đứng đầu câu nối 2 vế trái ngược → chọn ALTHOUGH (Mặc dù)."
+        }
+      },
+      {
+        "id": "g6-q5",
+        "lessonId": "g6",
+        "sentence": "Please print the report _______ put it on my desk.",
+        "options": ["but", "and", "because", "although"],
+        "correctIndex": 1,
+        "explanation": {
+          "translation": "Vui lòng in bản báo cáo và đặt nó lên bàn làm việc của tôi.",
+          "signal": "Hai hành động nối tiếp nhau cùng chiều: 'in báo cáo' rồi 'đặt lên bàn' → dùng 'and'.",
+          "trapReason": "but và although mang nghĩa trái ngược, because chỉ lý do không hợp nghĩa.",
+          "quickTip": "Hai hành động làm nối tiếp nhau → dùng AND."
+        }
+      }
+    ]
+  }
+]

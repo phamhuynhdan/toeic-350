@@ -1,0 +1,302 @@
+[
+  {
+    "id": "v01",
+    "week": 1,
+    "word": "meeting",
+    "ipa": "/ˈmiː.tɪŋ/",
+    "pos": "n",
+    "meaning": "cuộc họp",
+    "example": "We have a short meeting at 9 a.m.",
+    "exampleVi": "Chúng tôi có một cuộc họp ngắn lúc 9 giờ sáng."
+  },
+  {
+    "id": "v02",
+    "week": 1,
+    "word": "office",
+    "ipa": "/ˈɒf.ɪs/",
+    "pos": "n",
+    "meaning": "văn phòng",
+    "example": "My office is on the third floor.",
+    "exampleVi": "Văn phòng của tôi ở tầng ba."
+  },
+  {
+    "id": "v03",
+    "week": 1,
+    "word": "schedule",
+    "ipa": "/ˈʃedʒ.uːl/",
+    "pos": "n",
+    "meaning": "lịch trình, thời gian biểu",
+    "example": "Please check your work schedule today.",
+    "exampleVi": "Vui lòng kiểm tra lịch làm việc của bạn hôm nay."
+  },
+  {
+    "id": "v04",
+    "week": 1,
+    "word": "email",
+    "ipa": "/ˈiː.meɪl/",
+    "pos": "n",
+    "meaning": "thư điện tử",
+    "example": "I sent an email to the manager.",
+    "exampleVi": "Tôi đã gửi một email cho quản lý."
+  },
+  {
+    "id": "v05",
+    "week": 1,
+    "word": "report",
+    "ipa": "/rɪˈpɔːt/",
+    "pos": "n",
+    "meaning": "bản báo cáo",
+    "example": "The sales report is on the desk.",
+    "exampleVi": "Bản báo cáo bán hàng đang ở trên bàn."
+  },
+  {
+    "id": "v06",
+    "week": 1,
+    "word": "manager",
+    "ipa": "/ˈmæn.ɪ.dʒər/",
+    "pos": "n",
+    "meaning": "người quản lý",
+    "example": "Our manager is very helpful.",
+    "exampleVi": "Quản lý của chúng tôi rất hay giúp đỡ."
+  },
+  {
+    "id": "v07",
+    "week": 1,
+    "word": "employee",
+    "ipa": "/ɪmˈplɔɪ.iː/",
+    "pos": "n",
+    "meaning": "nhân viên",
+    "example": "Every employee has a name badge.",
+    "exampleVi": "Mỗi nhân viên đều có một thẻ tên."
+  },
+  {
+    "id": "v08",
+    "week": 1,
+    "word": "customer",
+    "ipa": "/ˈkʌs.tə.mər/",
+    "pos": "n",
+    "meaning": "khách hàng",
+    "example": "The customer wants a quick reply.",
+    "exampleVi": "Khách hàng muốn nhận phản hồi nhanh."
+  },
+  {
+    "id": "v09",
+    "week": 1,
+    "word": "desk",
+    "ipa": "/desk/",
+    "pos": "n",
+    "meaning": "bàn làm việc",
+    "example": "Put the folder on my desk.",
+    "exampleVi": "Hãy đặt tập hồ sơ lên bàn làm việc của tôi."
+  },
+  {
+    "id": "v10",
+    "week": 1,
+    "word": "computer",
+    "ipa": "/kəmˈpjuː.tər/",
+    "pos": "n",
+    "meaning": "máy tính",
+    "example": "She is typing on her computer.",
+    "exampleVi": "Cô ấy đang gõ trên máy tính của mình."
+  },
+  {
+    "id": "v11",
+    "week": 1,
+    "word": "document",
+    "ipa": "/ˈdɒk.jə.mənt/",
+    "pos": "n",
+    "meaning": "tài liệu, giấy tờ",
+    "example": "Sign this document before Friday.",
+    "exampleVi": "Hãy ký tài liệu này trước thứ Sáu."
+  },
+  {
+    "id": "v12",
+    "week": 1,
+    "word": "appointment",
+    "ipa": "/əˈpɔɪnt.mənt/",
+    "pos": "n",
+    "meaning": "cuộc hẹn",
+    "example": "I have a dental appointment at noon.",
+    "exampleVi": "Tôi có một cuộc hẹn nha khoa vào buổi trưa."
+  },
+  {
+    "id": "v13",
+    "week": 1,
+    "word": "deadline",
+    "ipa": "/ˈded.laɪn/",
+    "pos": "n",
+    "meaning": "hạn chót",
+    "example": "The deadline for this task is Monday.",
+    "exampleVi": "Hạn chót cho nhiệm vụ này là thứ Hai."
+  },
+  {
+    "id": "v14",
+    "week": 1,
+    "word": "salary",
+    "ipa": "/ˈsæl.ər.i/",
+    "pos": "n",
+    "meaning": "tiền lương",
+    "example": "The company pays our salary monthly.",
+    "exampleVi": "Công ty trả lương cho chúng tôi hằng tháng."
+  },
+  {
+    "id": "v15",
+    "week": 1,
+    "word": "contract",
+    "ipa": "/ˈkɒn.trækt/",
+    "pos": "n",
+    "meaning": "hợp đồng",
+    "example": "Read the contract carefully before signing.",
+    "exampleVi": "Hãy đọc kỹ hợp đồng trước khi ký."
+  },
+  {
+    "id": "v16",
+    "week": 1,
+    "word": "department",
+    "ipa": "/dɪˈpɑːt.mənt/",
+    "pos": "n",
+    "meaning": "phòng ban, bộ phận",
+    "example": "He works in the marketing department.",
+    "exampleVi": "Anh ấy làm việc ở phòng tiếp thị."
+  },
+  {
+    "id": "v17",
+    "week": 1,
+    "word": "invoice",
+    "ipa": "/ˈɪn.vɔɪs/",
+    "pos": "n",
+    "meaning": "hóa đơn thanh toán",
+    "example": "We will email the invoice tomorrow.",
+    "exampleVi": "Chúng tôi sẽ gửi hóa đơn qua email vào ngày mai."
+  },
+  {
+    "id": "v18",
+    "week": 1,
+    "word": "project",
+    "ipa": "/ˈprɒdʒ.ekt/",
+    "pos": "n",
+    "meaning": "dự án",
+    "example": "Our team started a new project.",
+    "exampleVi": "Nhóm của chúng tôi đã bắt đầu một dự án mới."
+  },
+  {
+    "id": "v19",
+    "week": 1,
+    "word": "receipt",
+    "ipa": "/rɪˈsiːt/",
+    "pos": "n",
+    "meaning": "biên lai",
+    "example": "Please keep your receipt for a refund.",
+    "exampleVi": "Vui lòng giữ biên lai để được hoàn tiền."
+  },
+  {
+    "id": "v20",
+    "week": 1,
+    "word": "training",
+    "ipa": "/ˈtreɪ.nɪŋ/",
+    "pos": "n",
+    "meaning": "buổi đào tạo, tập huấn",
+    "example": "New staff must attend safety training.",
+    "exampleVi": "Nhân viên mới phải tham dự buổi đào tạo an toàn."
+  },
+  {
+    "id": "v21",
+    "week": 1,
+    "word": "confirm",
+    "ipa": "/kənˈfɜːm/",
+    "pos": "v",
+    "meaning": "xác nhận",
+    "example": "Please confirm your flight booking.",
+    "exampleVi": "Vui lòng xác nhận vé máy bay bạn đã đặt."
+  },
+  {
+    "id": "v22",
+    "week": 1,
+    "word": "submit",
+    "ipa": "/səbˈmɪt/",
+    "pos": "v",
+    "meaning": "nộp (bài, đơn, báo cáo)",
+    "example": "Submit your form at the front desk.",
+    "exampleVi": "Hãy nộp mẫu đơn của bạn tại quầy lễ tân."
+  },
+  {
+    "id": "v23",
+    "week": 1,
+    "word": "attend",
+    "ipa": "/əˈtend/",
+    "pos": "v",
+    "meaning": "tham dự",
+    "example": "Twenty guests will attend the dinner.",
+    "exampleVi": "Hai mươi khách sẽ tham dự bữa tối."
+  },
+  {
+    "id": "v24",
+    "week": 1,
+    "word": "cancel",
+    "ipa": "/ˈkæn.səl/",
+    "pos": "v",
+    "meaning": "hủy bỏ",
+    "example": "They had to cancel the outdoor event.",
+    "exampleVi": "Họ đã phải hủy sự kiện ngoài trời."
+  },
+  {
+    "id": "v25",
+    "week": 1,
+    "word": "arrive",
+    "ipa": "/əˈraɪv/",
+    "pos": "v",
+    "meaning": "đến nơi",
+    "example": "The train will arrive at 10 o'clock.",
+    "exampleVi": "Tàu sẽ đến nơi lúc 10 giờ."
+  },
+  {
+    "id": "v26",
+    "week": 1,
+    "word": "depart",
+    "ipa": "/dɪˈpɑːt/",
+    "pos": "v",
+    "meaning": "khởi hành, rời đi",
+    "example": "Our bus departs from Gate 4.",
+    "exampleVi": "Xe buýt của chúng tôi khởi hành từ Cổng 4."
+  },
+  {
+    "id": "v27",
+    "week": 1,
+    "word": "available",
+    "ipa": "/əˈveɪ.lə.bəl/",
+    "pos": "adj",
+    "meaning": "có sẵn, rảnh rỗi",
+    "example": "Are you available this afternoon?",
+    "exampleVi": "Chiều nay bạn có rảnh không?"
+  },
+  {
+    "id": "v28",
+    "week": 1,
+    "word": "busy",
+    "ipa": "/ˈbɪz.i/",
+    "pos": "adj",
+    "meaning": "bận rộn",
+    "example": "The restaurant is busy at lunch.",
+    "exampleVi": "Nhà hàng rất bận rộn vào giờ ăn trưa."
+  },
+  {
+    "id": "v29",
+    "week": 1,
+    "word": "important",
+    "ipa": "/ɪmˈpɔː.tənt/",
+    "pos": "adj",
+    "meaning": "quan trọng",
+    "example": "This is an important message for you.",
+    "exampleVi": "Đây là một tin nhắn quan trọng dành cho bạn."
+  },
+  {
+    "id": "v30",
+    "week": 1,
+    "word": "free",
+    "ipa": "/friː/",
+    "pos": "adj",
+    "meaning": "miễn phí; rảnh",
+    "example": "Parking is free for all visitors.",
+    "exampleVi": "Chỗ đỗ xe miễn phí cho tất cả khách tham quan."
+  }
+]
