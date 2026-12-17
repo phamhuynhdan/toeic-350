@@ -91,6 +91,33 @@ export default function SettingsModule({
           .
         </p>
 
+        <div className="mt-3 rounded-xl border border-indigo-100 bg-indigo-50/70 p-3.5 text-xs leading-relaxed text-indigo-950">
+          <p className="font-bold text-indigo-900">
+            API Key là gì? (Miễn phí — chỉ cần lấy 1 lần)
+          </p>
+          <p className="mt-1 text-indigo-900/90">
+            Đây giống như "mật khẩu cá nhân" để trang web gọi trực tiếp AI của Google mà không tốn tiền chủ web. Vì web không có máy chủ riêng nên bạn và bạn của bạn mỗi người tự dán 1 key miễn phí dùng riêng:
+          </p>
+          <ol className="mt-1.5 list-decimal space-y-1 pl-4">
+            <li>
+              Mở{' '}
+              <a
+                href="https://aistudio.google.com/apikey"
+                target="_blank"
+                rel="noreferrer"
+                className="font-bold text-blue-700 underline"
+              >
+                Google AI Studio
+              </a>{' '}
+              và đăng nhập bằng Gmail.
+            </li>
+            <li>
+              Bấm nút <strong>Create API key</strong> → bấm Copy đoạn mã (bắt đầu bằng <code>AIza...</code>).
+            </li>
+            <li>Dán vào ô bên dưới rồi bấm <strong>Lưu &amp; Kiểm tra kết nối</strong> (máy tự nhớ cho các lần sau).</li>
+          </ol>
+        </div>
+
         <form onSubmit={handleSaveAndTest} className="mt-4 space-y-3">
           <div>
             <label className="block text-xs font-semibold text-slate-700">Gemini API Key</label>

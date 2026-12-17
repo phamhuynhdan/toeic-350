@@ -120,6 +120,12 @@ export default function App() {
     setAiContextLabel(contextLabel);
     setAiMessages(nextHistory);
     setAiError('');
+
+    if (!appState.settings.geminiApiKey?.trim()) {
+      setAiLoading(false);
+      return;
+    }
+
     setAiLoading(true);
 
     try {
