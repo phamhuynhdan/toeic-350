@@ -7,7 +7,15 @@
     "transcript": "A woman is typing on a laptop.",
     "translation": "Một người phụ nữ đang gõ trên máy tính xách tay.",
     "audioUrl": "",
-    "keywords": ["woman", "typing", "laptop"]
+    "keywords": [
+      "woman",
+      "typing",
+      "laptop"
+    ],
+    "audioUrls": {
+      "en-US": "./audio/listening/l01-us.mp3",
+      "en-GB": "./audio/listening/l01-gb.mp3"
+    }
   },
   {
     "id": "l02",
@@ -17,7 +25,15 @@
     "transcript": "Two men are shaking hands in the office.",
     "translation": "Hai người đàn ông đang bắt tay nhau trong văn phòng.",
     "audioUrl": "",
-    "keywords": ["two men", "shaking hands", "office"]
+    "keywords": [
+      "two men",
+      "shaking hands",
+      "office"
+    ],
+    "audioUrls": {
+      "en-US": "./audio/listening/l02-us.mp3",
+      "en-GB": "./audio/listening/l02-gb.mp3"
+    }
   },
   {
     "id": "l03",
@@ -27,7 +43,15 @@
     "transcript": "The coffee cup is on the desk.",
     "translation": "Tách cà phê đang ở trên bàn làm việc.",
     "audioUrl": "",
-    "keywords": ["coffee cup", "on", "desk"]
+    "keywords": [
+      "coffee cup",
+      "on",
+      "desk"
+    ],
+    "audioUrls": {
+      "en-US": "./audio/listening/l03-us.mp3",
+      "en-GB": "./audio/listening/l03-gb.mp3"
+    }
   },
   {
     "id": "l04",
@@ -37,7 +61,15 @@
     "transcript": "People are sitting around a meeting table.",
     "translation": "Mọi người đang ngồi quanh một chiếc bàn họp.",
     "audioUrl": "",
-    "keywords": ["sitting", "around", "meeting table"]
+    "keywords": [
+      "sitting",
+      "around",
+      "meeting table"
+    ],
+    "audioUrls": {
+      "en-US": "./audio/listening/l04-us.mp3",
+      "en-GB": "./audio/listening/l04-gb.mp3"
+    }
   },
   {
     "id": "l05",
@@ -47,7 +79,15 @@
     "transcript": "A man is holding a document.",
     "translation": "Một người đàn ông đang cầm một tài liệu.",
     "audioUrl": "",
-    "keywords": ["man", "holding", "document"]
+    "keywords": [
+      "man",
+      "holding",
+      "document"
+    ],
+    "audioUrls": {
+      "en-US": "./audio/listening/l05-us.mp3",
+      "en-GB": "./audio/listening/l05-gb.mp3"
+    }
   },
   {
     "id": "l06",
@@ -57,7 +97,15 @@
     "transcript": "Chairs are placed under the window.",
     "translation": "Những chiếc ghế được đặt ở phía dưới cửa sổ.",
     "audioUrl": "",
-    "keywords": ["chairs", "under", "window"]
+    "keywords": [
+      "chairs",
+      "under",
+      "window"
+    ],
+    "audioUrls": {
+      "en-US": "./audio/listening/l06-us.mp3",
+      "en-GB": "./audio/listening/l06-gb.mp3"
+    }
   },
   {
     "id": "l07",
@@ -67,7 +115,14 @@
     "transcript": "She is looking at a computer screen.",
     "translation": "Cô ấy đang nhìn vào màn hình máy tính.",
     "audioUrl": "",
-    "keywords": ["looking at", "computer screen"]
+    "keywords": [
+      "looking at",
+      "computer screen"
+    ],
+    "audioUrls": {
+      "en-US": "./audio/listening/l07-us.mp3",
+      "en-GB": "./audio/listening/l07-gb.mp3"
+    }
   },
   {
     "id": "l08",
@@ -79,7 +134,15 @@
     "answerEn": "It is on the second floor.",
     "translation": "Phòng họp ở đâu? Nó ở trên tầng hai.",
     "audioUrl": "",
-    "keywords": ["Where", "meeting room", "second floor"]
+    "keywords": [
+      "Where",
+      "meeting room",
+      "second floor"
+    ],
+    "audioUrls": {
+      "en-US": "./audio/listening/l08-us.mp3",
+      "en-GB": "./audio/listening/l08-gb.mp3"
+    }
   },
   {
     "id": "l09",
@@ -91,7 +154,15 @@
     "answerEn": "It arrives at ten o'clock.",
     "translation": "Khi nào tàu đến? Tàu đến lúc 10 giờ.",
     "audioUrl": "",
-    "keywords": ["When", "arrive", "ten o'clock"]
+    "keywords": [
+      "When",
+      "arrive",
+      "ten o'clock"
+    ],
+    "audioUrls": {
+      "en-US": "./audio/listening/l09-us.mp3",
+      "en-GB": "./audio/listening/l09-gb.mp3"
+    }
   },
   {
     "id": "l10",
@@ -103,7 +174,15 @@
     "answerEn": "Mr. Nam from Hanoi.",
     "translation": "Ai là quản lý mới của chúng ta? Anh Nam đến từ Hà Nội.",
     "audioUrl": "",
-    "keywords": ["Who", "new manager", "Mr. Nam"]
+    "keywords": [
+      "Who",
+      "new manager",
+      "Mr. Nam"
+    ],
+    "audioUrls": {
+      "en-US": "./audio/listening/l10-us.mp3",
+      "en-GB": "./audio/listening/l10-gb.mp3"
+    }
   },
   {
     "id": "l11",
@@ -115,7 +194,15 @@
     "answerEn": "Yes, after three p.m.",
     "translation": "Chiều nay bạn có rảnh không? Có, sau 3 giờ chiều.",
     "audioUrl": "",
-    "keywords": ["Are you free", "Yes", "three p.m."]
+    "keywords": [
+      "Are you free",
+      "Yes",
+      "three p.m."
+    ],
+    "audioUrls": {
+      "en-US": "./audio/listening/l11-us.mp3",
+      "en-GB": "./audio/listening/l11-gb.mp3"
+    }
   },
   {
     "id": "l12",
@@ -127,7 +214,15 @@
     "answerEn": "Yes, I sent it this morning.",
     "translation": "Bạn đã gửi email chưa? Rồi, tôi đã gửi vào sáng nay.",
     "audioUrl": "",
-    "keywords": ["Did you send", "email", "this morning"]
+    "keywords": [
+      "Did you send",
+      "email",
+      "this morning"
+    ],
+    "audioUrls": {
+      "en-US": "./audio/listening/l12-us.mp3",
+      "en-GB": "./audio/listening/l12-gb.mp3"
+    }
   },
   {
     "id": "l13",
@@ -139,7 +234,15 @@
     "answerEn": "Because of the heavy rain.",
     "translation": "Tại sao sự kiện bị hủy? Bởi vì trời mưa lớn.",
     "audioUrl": "",
-    "keywords": ["Why", "canceled", "Because"]
+    "keywords": [
+      "Why",
+      "canceled",
+      "Because"
+    ],
+    "audioUrls": {
+      "en-US": "./audio/listening/l13-us.mp3",
+      "en-GB": "./audio/listening/l13-gb.mp3"
+    }
   },
   {
     "id": "l14",
@@ -151,7 +254,15 @@
     "answerEn": "Sure, no problem.",
     "translation": "Bạn giúp tôi in bản báo cáo này được không? Chắc chắn rồi, không vấn đề gì.",
     "audioUrl": "",
-    "keywords": ["Can you", "print", "Sure"]
+    "keywords": [
+      "Can you",
+      "print",
+      "Sure"
+    ],
+    "audioUrls": {
+      "en-US": "./audio/listening/l14-us.mp3",
+      "en-GB": "./audio/listening/l14-gb.mp3"
+    }
   },
   {
     "id": "l15",
@@ -163,6 +274,14 @@
     "answerEn": "It is twenty dollars.",
     "translation": "Biên lai này bao nhiêu tiền? Nó là hai mươi đô la.",
     "audioUrl": "",
-    "keywords": ["How much", "receipt", "twenty dollars"]
+    "keywords": [
+      "How much",
+      "receipt",
+      "twenty dollars"
+    ],
+    "audioUrls": {
+      "en-US": "./audio/listening/l15-us.mp3",
+      "en-GB": "./audio/listening/l15-gb.mp3"
+    }
   }
 ]

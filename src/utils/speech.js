@@ -3,6 +3,7 @@ let activeAudio = null;
 let activeSpeakId = 0;
 let pendingTimer = null;
 const dictAudioCache = new Map();
+const workingVoiceByAccent = new Map();
 
 export function isSpeechSupported() {
   return (
@@ -30,24 +31,69 @@ export function subscribeVoicesChanged(callback) {
   };
 }
 
-function pickBestVoice(accent, voiceURI) {
+function normalizeAccentKey(accent) {
+  return String(accent || '').toLowerCase().includes('gb') ? 'en-GB' : 'en-US';
+}
+
+function isPreferredOnlineVoice(voice) {
+  return /natural|online|google/i.test(voice?.name || '');
+}
+
+function sortOnlineFirst(voices) {
+  return [...voices].sort((a, b) => {
+    const aPref = isPreferredOnlineVoice(a) ? 0 : 1;
+    const bPref = isPreferredOnlineVoice(b) ? 0 : 1;
+    return aPref - bPref;
+  });
+}
+
+function buildVoiceCandidates(accent, voiceURI) {
   const { us, gb, all } = getEnglishVoices();
-  if (voiceURI) {
-    const exact = all.find((v) => v.voiceURI === voiceURI);
-    if (exact) return exact;
+  const accentKey = normalizeAccentKey(accent);
+  const preferGb = accentKey === 'en-GB';
+  const accentPool = preferGb ? gb : us;
+  const accentSet = new Set(accentPool);
+  const otherPool = all.filter((v) => !accentSet.has(v));
+
+  const seen = new Set();
+  const ordered = [];
+
+  const pushVoice = (voice) => {
+    if (!voice) return;
+    const key = voice.voiceURI || `${voice.name}|${voice.lang}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    ordered.push(voice);
+  };
+
+  const cachedUri = workingVoiceByAccent.get(accentKey);
+  if (cachedUri) {
+    pushVoice(all.find((v) => v.voiceURI === cachedUri));
   }
 
-  const preferGb = accent.toLowerCase().includes('gb');
-  const pool = preferGb ? gb : us;
+  if (voiceURI) {
+    pushVoice(all.find((v) => v.voiceURI === voiceURI));
+  }
 
-  // Prefer local OS voices first because remote Google voices fail in offline/embedded WebViews
-  return (
-    pool.find((v) => v.localService) ||
-    all.find((v) => v.localService) ||
-    pool[0] ||
-    all[0] ||
-    null
-  );
+  // Prefer remote/natural voices first because local Windows SAPI voices often fail in Edge/WebViews
+  sortOnlineFirst(accentPool.filter((v) => !v.localService)).forEach(pushVoice);
+  accentPool.filter((v) => v.localService).forEach(pushVoice);
+  sortOnlineFirst(otherPool.filter((v) => !v.localService)).forEach(pushVoice);
+  otherPool.filter((v) => v.localService).forEach(pushVoice);
+
+  // Cap non-null attempts at 5 and always keep browser default (null) as the final fallback
+  return [...ordered.slice(0, 5), null];
+}
+
+function configureAudioElement(audio, rate) {
+  audio.preload = 'auto';
+  audio.playbackRate = rate;
+  if ('preservesPitch' in audio) {
+    audio.preservesPitch = true;
+  }
+  if ('webkitPreservesPitch' in audio) {
+    audio.webkitPreservesPitch = true;
+  }
 }
 
 async function fetchDictionaryAudio(word, accent) {
@@ -83,9 +129,16 @@ async function tryPlayWordAudioFallback(word, { rate, accent, speakId, onStart, 
   if (!audioUrl || speakId !== activeSpeakId) return false;
 
   return new Promise((resolve) => {
+    let settled = false;
+    const finish = (ok) => {
+      if (settled) return;
+      settled = true;
+      resolve(ok);
+    };
+
     try {
       const audio = new Audio(audioUrl);
-      audio.playbackRate = rate;
+      configureAudioElement(audio, rate);
       activeAudio = audio;
       audio.onplay = () => {
         if (speakId === activeSpeakId) onStart?.();
@@ -96,13 +149,19 @@ async function tryPlayWordAudioFallback(word, { rate, accent, speakId, onStart, 
           onEnd?.();
         }
       };
-      audio.onerror = () => resolve(false);
+      audio.onerror = () => {
+        if (activeAudio === audio) activeAudio = null;
+        finish(false);
+      };
       audio
         .play()
-        .then(() => resolve(true))
-        .catch(() => resolve(false));
+        .then(() => finish(true))
+        .catch(() => {
+          if (activeAudio === audio) activeAudio = null;
+          finish(false);
+        });
     } catch {
-      resolve(false);
+      finish(false);
     }
   });
 }
@@ -125,98 +184,178 @@ export function stopSpeech() {
   }
   if (!isSpeechSupported()) return;
   try {
-    window.speechSynthesis.cancel();
+    const synth = window.speechSynthesis;
+    if (synth.speaking || synth.pending || synth.paused) {
+      synth.cancel();
+    }
   } catch {
     // Ignore cancel errors
   }
 }
 
 export function speakText(text, options = {}) {
-  const { rate = 1.0, accent = 'en-US', voiceURI = '', onStart, onEnd, onError } = options;
+  const {
+    rate = 1.0,
+    accent = 'en-US',
+    voiceURI = '',
+    audioUrl = '',
+    onStart,
+    onEnd,
+    onError,
+  } = options;
   const cleanText = String(text || '').trim();
-  if (!cleanText) return false;
+  if (!cleanText && !audioUrl) return false;
+
+  const speechSupported = isSpeechSupported();
+  let wasBusy =
+    speechSupported &&
+    Boolean(window.speechSynthesis.speaking || window.speechSynthesis.pending);
 
   stopSpeech();
   const speakId = activeSpeakId;
+  const accentKey = normalizeAccentKey(accent);
 
   const handleFailure = async (errorCode) => {
     if (speakId !== activeSpeakId) return;
-    const playedFallback = await tryPlayWordAudioFallback(cleanText, {
-      rate,
-      accent,
-      speakId,
-      onStart,
-      onEnd,
-    });
-    if (playedFallback || speakId !== activeSpeakId) return;
+    if (cleanText) {
+      const playedFallback = await tryPlayWordAudioFallback(cleanText, {
+        rate,
+        accent,
+        speakId,
+        onStart,
+        onEnd,
+      });
+      if (playedFallback || speakId !== activeSpeakId) return;
+    }
 
     const reason = errorCode ? ` (${errorCode})` : '';
     onError?.(
-      `Trình duyệt hiện tại không phát được giọng đọc tiếng Anh${reason}. Hãy mở link https://phamhuynhdan.github.io/toeic-350/ bằng Chrome, Edge hoặc Safari để nghe phát âm chuẩn.`
+      `Không phát được giọng đọc tự động từ trình duyệt${reason}. Hãy kiểm tra âm lượng/kết nối mạng hoặc thử tải lại trang (Ctrl+F5). Với câu tự nạp, bạn có thể đính kèm file MP3.`
     );
   };
 
-  if (!isSpeechSupported()) {
-    handleFailure('unsupported');
-    return false;
-  }
+  const startWebSpeech = () => {
+    if (speakId !== activeSpeakId) return false;
+    if (!speechSupported || !cleanText) {
+      handleFailure(speechSupported ? 'empty-text' : 'unsupported');
+      return false;
+    }
 
-  const runUtterance = (useSelectedVoice, allowRetry) => {
-    if (speakId !== activeSpeakId) return;
+    const candidates = buildVoiceCandidates(accent, voiceURI);
 
-    try {
-      window.speechSynthesis.resume?.();
-      const utterance = new SpeechSynthesisUtterance(cleanText);
-      utterance.rate = rate;
-      utterance.lang = accent;
-
-      if (useSelectedVoice) {
-        const chosen = pickBestVoice(accent, voiceURI);
-        if (chosen) {
-          utterance.voice = chosen;
-          utterance.lang = chosen.lang;
-        }
+    const runAttempt = (attemptIndex) => {
+      if (speakId !== activeSpeakId) return;
+      if (attemptIndex >= candidates.length) {
+        activeUtterance = null;
+        handleFailure('synthesis-failed');
+        return;
       }
 
-      activeUtterance = utterance;
+      const chosen = candidates[attemptIndex];
 
-      utterance.onstart = () => {
+      try {
+        window.speechSynthesis.resume?.();
+        const utterance = new SpeechSynthesisUtterance(cleanText);
+        utterance.rate = rate;
+        utterance.lang = chosen?.lang || accent;
+        if (chosen) {
+          utterance.voice = chosen;
+        }
+
+        activeUtterance = utterance;
+
+        utterance.onstart = () => {
+          if (speakId !== activeSpeakId) return;
+          if (chosen?.voiceURI) {
+            workingVoiceByAccent.set(accentKey, chosen.voiceURI);
+          }
+          onStart?.();
+        };
+
+        utterance.onend = () => {
+          if (speakId === activeSpeakId) {
+            activeUtterance = null;
+            onEnd?.();
+          }
+        };
+
+        utterance.onerror = (event) => {
+          if (speakId !== activeSpeakId) return;
+          const errCode = event?.error || '';
+          if (errCode === 'canceled' || errCode === 'interrupted') return;
+
+          if (attemptIndex + 1 < candidates.length) {
+            runAttempt(attemptIndex + 1);
+            return;
+          }
+          activeUtterance = null;
+          handleFailure(errCode);
+        };
+
+        window.speechSynthesis.speak(utterance);
+      } catch {
+        if (attemptIndex + 1 < candidates.length) {
+          runAttempt(attemptIndex + 1);
+        } else {
+          handleFailure('exception');
+        }
+      }
+    };
+
+    const needsDelay =
+      wasBusy || Boolean(window.speechSynthesis.speaking || window.speechSynthesis.pending);
+    wasBusy = false;
+
+    if (needsDelay) {
+      pendingTimer = setTimeout(() => {
+        pendingTimer = null;
+        runAttempt(0);
+      }, 50);
+    } else {
+      runAttempt(0);
+    }
+
+    return true;
+  };
+
+  // Layer 1: Direct static MP3 audio created synchronously to preserve user click gesture
+  if (audioUrl && typeof Audio !== 'undefined') {
+    let fellBack = false;
+    const fallbackToSpeech = () => {
+      if (fellBack || speakId !== activeSpeakId) return;
+      fellBack = true;
+      if (activeAudio) {
+        activeAudio = null;
+      }
+      startWebSpeech();
+    };
+
+    try {
+      const audio = new Audio(audioUrl);
+      configureAudioElement(audio, rate);
+      activeAudio = audio;
+
+      audio.onplay = () => {
         if (speakId === activeSpeakId) onStart?.();
       };
-      utterance.onend = () => {
+      audio.onended = () => {
         if (speakId === activeSpeakId) {
-          activeUtterance = null;
+          activeAudio = null;
           onEnd?.();
         }
       };
-      utterance.onerror = (event) => {
-        if (speakId !== activeSpeakId) return;
-        const errCode = event?.error || '';
-        if (errCode === 'canceled' || errCode === 'interrupted') return;
+      audio.onerror = fallbackToSpeech;
 
-        if (allowRetry) {
-          runUtterance(false, false);
-          return;
-        }
-        activeUtterance = null;
-        handleFailure(errCode);
-      };
-
-      window.speechSynthesis.speak(utterance);
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(fallbackToSpeech);
+      }
+      return true;
     } catch {
-      handleFailure('exception');
+      fallbackToSpeech();
+      return true;
     }
-  };
-
-  const wasBusy = window.speechSynthesis.speaking || window.speechSynthesis.pending;
-  if (wasBusy) {
-    pendingTimer = setTimeout(() => {
-      pendingTimer = null;
-      runUtterance(true, true);
-    }, 50);
-  } else {
-    runUtterance(true, true);
   }
 
-  return true;
+  return startWebSpeech();
 }

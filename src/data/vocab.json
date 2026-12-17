@@ -7,7 +7,9 @@
     "pos": "n",
     "meaning": "cuộc họp",
     "example": "We have a short meeting at 9 a.m.",
-    "exampleVi": "Chúng tôi có một cuộc họp ngắn lúc 9 giờ sáng."
+    "exampleVi": "Chúng tôi có một cuộc họp ngắn lúc 9 giờ sáng.",
+    "audioUrl": "./audio/vocab/v01-word.mp3",
+    "exampleAudioUrl": "./audio/vocab/v01-example.mp3"
   },
   {
     "id": "v02",
@@ -17,7 +19,9 @@
     "pos": "n",
     "meaning": "văn phòng",
     "example": "My office is on the third floor.",
-    "exampleVi": "Văn phòng của tôi ở tầng ba."
+    "exampleVi": "Văn phòng của tôi ở tầng ba.",
+    "audioUrl": "./audio/vocab/v02-word.mp3",
+    "exampleAudioUrl": "./audio/vocab/v02-example.mp3"
   },
   {
     "id": "v03",
@@ -27,7 +31,9 @@
     "pos": "n",
     "meaning": "lịch trình, thời gian biểu",
     "example": "Please check your work schedule today.",
-    "exampleVi": "Vui lòng kiểm tra lịch làm việc của bạn hôm nay."
+    "exampleVi": "Vui lòng kiểm tra lịch làm việc của bạn hôm nay.",
+    "audioUrl": "./audio/vocab/v03-word.mp3",
+    "exampleAudioUrl": "./audio/vocab/v03-example.mp3"
   },
   {
     "id": "v04",
@@ -37,7 +43,9 @@
     "pos": "n",
     "meaning": "thư điện tử",
     "example": "I sent an email to the manager.",
-    "exampleVi": "Tôi đã gửi một email cho quản lý."
+    "exampleVi": "Tôi đã gửi một email cho quản lý.",
+    "audioUrl": "./audio/vocab/v04-word.mp3",
+    "exampleAudioUrl": "./audio/vocab/v04-example.mp3"
   },
   {
     "id": "v05",
@@ -47,7 +55,9 @@
     "pos": "n",
     "meaning": "bản báo cáo",
     "example": "The sales report is on the desk.",
-    "exampleVi": "Bản báo cáo bán hàng đang ở trên bàn."
+    "exampleVi": "Bản báo cáo bán hàng đang ở trên bàn.",
+    "audioUrl": "./audio/vocab/v05-word.mp3",
+    "exampleAudioUrl": "./audio/vocab/v05-example.mp3"
   },
   {
     "id": "v06",
@@ -57,7 +67,9 @@
     "pos": "n",
     "meaning": "người quản lý",
     "example": "Our manager is very helpful.",
-    "exampleVi": "Quản lý của chúng tôi rất hay giúp đỡ."
+    "exampleVi": "Quản lý của chúng tôi rất hay giúp đỡ.",
+    "audioUrl": "./audio/vocab/v06-word.mp3",
+    "exampleAudioUrl": "./audio/vocab/v06-example.mp3"
   },
   {
     "id": "v07",
@@ -67,7 +79,9 @@
     "pos": "n",
     "meaning": "nhân viên",
     "example": "Every employee has a name badge.",
-    "exampleVi": "Mỗi nhân viên đều có một thẻ tên."
+    "exampleVi": "Mỗi nhân viên đều có một thẻ tên.",
+    "audioUrl": "./audio/vocab/v07-word.mp3",
+    "exampleAudioUrl": "./audio/vocab/v07-example.mp3"
   },
   {
     "id": "v08",
@@ -77,7 +91,9 @@
     "pos": "n",
     "meaning": "khách hàng",
     "example": "The customer wants a quick reply.",
-    "exampleVi": "Khách hàng muốn nhận phản hồi nhanh."
+    "exampleVi": "Khách hàng muốn nhận phản hồi nhanh.",
+    "audioUrl": "./audio/vocab/v08-word.mp3",
+    "exampleAudioUrl": "./audio/vocab/v08-example.mp3"
   },
   {
     "id": "v09",
@@ -87,7 +103,9 @@
     "pos": "n",
     "meaning": "bàn làm việc",
     "example": "Put the folder on my desk.",
-    "exampleVi": "Hãy đặt tập hồ sơ lên bàn làm việc của tôi."
+    "exampleVi": "Hãy đặt tập hồ sơ lên bàn làm việc của tôi.",
+    "audioUrl": "./audio/vocab/v09-word.mp3",
+    "exampleAudioUrl": "./audio/vocab/v09-example.mp3"
   },
   {
     "id": "v10",
@@ -97,7 +115,9 @@
     "pos": "n",
     "meaning": "máy tính",
     "example": "She is typing on her computer.",
-    "exampleVi": "Cô ấy đang gõ trên máy tính của mình."
+    "exampleVi": "Cô ấy đang gõ trên máy tính của mình.",
+    "audioUrl": "./audio/vocab/v10-word.mp3",
+    "exampleAudioUrl": "./audio/vocab/v10-example.mp3"
   },
   {
     "id": "v11",
@@ -107,7 +127,9 @@
     "pos": "n",
     "meaning": "tài liệu, giấy tờ",
     "example": "Sign this document before Friday.",
-    "exampleVi": "Hãy ký tài liệu này trước thứ Sáu."
+    "exampleVi": "Hãy ký tài liệu này trước thứ Sáu.",
+    "audioUrl": "./audio/vocab/v11-word.mp3",
+    "exampleAudioUrl": "./audio/vocab/v11-example.mp3"
   },
   {
     "id": "v12",
@@ -117,7 +139,9 @@
     "pos": "n",
     "meaning": "cuộc hẹn",
     "example": "I have a dental appointment at noon.",
-    "exampleVi": "Tôi có một cuộc hẹn nha khoa vào buổi trưa."
+    "exampleVi": "Tôi có một cuộc hẹn nha khoa vào buổi trưa.",
+    "audioUrl": "./audio/vocab/v12-word.mp3",
+    "exampleAudioUrl": "./audio/vocab/v12-example.mp3"
   },
   {
     "id": "v13",
@@ -127,7 +151,9 @@
     "pos": "n",
     "meaning": "hạn chót",
     "example": "The deadline for this task is Monday.",
-    "exampleVi": "Hạn chót cho nhiệm vụ này là thứ Hai."
+    "exampleVi": "Hạn chót cho nhiệm vụ này là thứ Hai.",
+    "audioUrl": "./audio/vocab/v13-word.mp3",
+    "exampleAudioUrl": "./audio/vocab/v13-example.mp3"
   },
   {
     "id": "v14",
@@ -137,7 +163,9 @@
     "pos": "n",
     "meaning": "tiền lương",
     "example": "The company pays our salary monthly.",
-    "exampleVi": "Công ty trả lương cho chúng tôi hằng tháng."
+    "exampleVi": "Công ty trả lương cho chúng tôi hằng tháng.",
+    "audioUrl": "./audio/vocab/v14-word.mp3",
+    "exampleAudioUrl": "./audio/vocab/v14-example.mp3"
   },
   {
     "id": "v15",
@@ -147,7 +175,9 @@
     "pos": "n",
     "meaning": "hợp đồng",
     "example": "Read the contract carefully before signing.",
-    "exampleVi": "Hãy đọc kỹ hợp đồng trước khi ký."
+    "exampleVi": "Hãy đọc kỹ hợp đồng trước khi ký.",
+    "audioUrl": "./audio/vocab/v15-word.mp3",
+    "exampleAudioUrl": "./audio/vocab/v15-example.mp3"
   },
   {
     "id": "v16",
@@ -157,7 +187,9 @@
     "pos": "n",
     "meaning": "phòng ban, bộ phận",
     "example": "He works in the marketing department.",
-    "exampleVi": "Anh ấy làm việc ở phòng tiếp thị."
+    "exampleVi": "Anh ấy làm việc ở phòng tiếp thị.",
+    "audioUrl": "./audio/vocab/v16-word.mp3",
+    "exampleAudioUrl": "./audio/vocab/v16-example.mp3"
   },
   {
     "id": "v17",
@@ -167,7 +199,9 @@
     "pos": "n",
     "meaning": "hóa đơn thanh toán",
     "example": "We will email the invoice tomorrow.",
-    "exampleVi": "Chúng tôi sẽ gửi hóa đơn qua email vào ngày mai."
+    "exampleVi": "Chúng tôi sẽ gửi hóa đơn qua email vào ngày mai.",
+    "audioUrl": "./audio/vocab/v17-word.mp3",
+    "exampleAudioUrl": "./audio/vocab/v17-example.mp3"
   },
   {
     "id": "v18",
@@ -177,7 +211,9 @@
     "pos": "n",
     "meaning": "dự án",
     "example": "Our team started a new project.",
-    "exampleVi": "Nhóm của chúng tôi đã bắt đầu một dự án mới."
+    "exampleVi": "Nhóm của chúng tôi đã bắt đầu một dự án mới.",
+    "audioUrl": "./audio/vocab/v18-word.mp3",
+    "exampleAudioUrl": "./audio/vocab/v18-example.mp3"
   },
   {
     "id": "v19",
@@ -187,7 +223,9 @@
     "pos": "n",
     "meaning": "biên lai",
     "example": "Please keep your receipt for a refund.",
-    "exampleVi": "Vui lòng giữ biên lai để được hoàn tiền."
+    "exampleVi": "Vui lòng giữ biên lai để được hoàn tiền.",
+    "audioUrl": "./audio/vocab/v19-word.mp3",
+    "exampleAudioUrl": "./audio/vocab/v19-example.mp3"
   },
   {
     "id": "v20",
@@ -197,7 +235,9 @@
     "pos": "n",
     "meaning": "buổi đào tạo, tập huấn",
     "example": "New staff must attend safety training.",
-    "exampleVi": "Nhân viên mới phải tham dự buổi đào tạo an toàn."
+    "exampleVi": "Nhân viên mới phải tham dự buổi đào tạo an toàn.",
+    "audioUrl": "./audio/vocab/v20-word.mp3",
+    "exampleAudioUrl": "./audio/vocab/v20-example.mp3"
   },
   {
     "id": "v21",
@@ -207,7 +247,9 @@
     "pos": "v",
     "meaning": "xác nhận",
     "example": "Please confirm your flight booking.",
-    "exampleVi": "Vui lòng xác nhận vé máy bay bạn đã đặt."
+    "exampleVi": "Vui lòng xác nhận vé máy bay bạn đã đặt.",
+    "audioUrl": "./audio/vocab/v21-word.mp3",
+    "exampleAudioUrl": "./audio/vocab/v21-example.mp3"
   },
   {
     "id": "v22",
@@ -217,7 +259,9 @@
     "pos": "v",
     "meaning": "nộp (bài, đơn, báo cáo)",
     "example": "Submit your form at the front desk.",
-    "exampleVi": "Hãy nộp mẫu đơn của bạn tại quầy lễ tân."
+    "exampleVi": "Hãy nộp mẫu đơn của bạn tại quầy lễ tân.",
+    "audioUrl": "./audio/vocab/v22-word.mp3",
+    "exampleAudioUrl": "./audio/vocab/v22-example.mp3"
   },
   {
     "id": "v23",
@@ -227,7 +271,9 @@
     "pos": "v",
     "meaning": "tham dự",
     "example": "Twenty guests will attend the dinner.",
-    "exampleVi": "Hai mươi khách sẽ tham dự bữa tối."
+    "exampleVi": "Hai mươi khách sẽ tham dự bữa tối.",
+    "audioUrl": "./audio/vocab/v23-word.mp3",
+    "exampleAudioUrl": "./audio/vocab/v23-example.mp3"
   },
   {
     "id": "v24",
@@ -237,7 +283,9 @@
     "pos": "v",
     "meaning": "hủy bỏ",
     "example": "They had to cancel the outdoor event.",
-    "exampleVi": "Họ đã phải hủy sự kiện ngoài trời."
+    "exampleVi": "Họ đã phải hủy sự kiện ngoài trời.",
+    "audioUrl": "./audio/vocab/v24-word.mp3",
+    "exampleAudioUrl": "./audio/vocab/v24-example.mp3"
   },
   {
     "id": "v25",
@@ -247,7 +295,9 @@
     "pos": "v",
     "meaning": "đến nơi",
     "example": "The train will arrive at 10 o'clock.",
-    "exampleVi": "Tàu sẽ đến nơi lúc 10 giờ."
+    "exampleVi": "Tàu sẽ đến nơi lúc 10 giờ.",
+    "audioUrl": "./audio/vocab/v25-word.mp3",
+    "exampleAudioUrl": "./audio/vocab/v25-example.mp3"
   },
   {
     "id": "v26",
@@ -257,7 +307,9 @@
     "pos": "v",
     "meaning": "khởi hành, rời đi",
     "example": "Our bus departs from Gate 4.",
-    "exampleVi": "Xe buýt của chúng tôi khởi hành từ Cổng 4."
+    "exampleVi": "Xe buýt của chúng tôi khởi hành từ Cổng 4.",
+    "audioUrl": "./audio/vocab/v26-word.mp3",
+    "exampleAudioUrl": "./audio/vocab/v26-example.mp3"
   },
   {
     "id": "v27",
@@ -267,7 +319,9 @@
     "pos": "adj",
     "meaning": "có sẵn, rảnh rỗi",
     "example": "Are you available this afternoon?",
-    "exampleVi": "Chiều nay bạn có rảnh không?"
+    "exampleVi": "Chiều nay bạn có rảnh không?",
+    "audioUrl": "./audio/vocab/v27-word.mp3",
+    "exampleAudioUrl": "./audio/vocab/v27-example.mp3"
   },
   {
     "id": "v28",
@@ -277,7 +331,9 @@
     "pos": "adj",
     "meaning": "bận rộn",
     "example": "The restaurant is busy at lunch.",
-    "exampleVi": "Nhà hàng rất bận rộn vào giờ ăn trưa."
+    "exampleVi": "Nhà hàng rất bận rộn vào giờ ăn trưa.",
+    "audioUrl": "./audio/vocab/v28-word.mp3",
+    "exampleAudioUrl": "./audio/vocab/v28-example.mp3"
   },
   {
     "id": "v29",
@@ -287,7 +343,9 @@
     "pos": "adj",
     "meaning": "quan trọng",
     "example": "This is an important message for you.",
-    "exampleVi": "Đây là một tin nhắn quan trọng dành cho bạn."
+    "exampleVi": "Đây là một tin nhắn quan trọng dành cho bạn.",
+    "audioUrl": "./audio/vocab/v29-word.mp3",
+    "exampleAudioUrl": "./audio/vocab/v29-example.mp3"
   },
   {
     "id": "v30",
@@ -297,6 +355,8 @@
     "pos": "adj",
     "meaning": "miễn phí; rảnh",
     "example": "Parking is free for all visitors.",
-    "exampleVi": "Chỗ đỗ xe miễn phí cho tất cả khách tham quan."
+    "exampleVi": "Chỗ đỗ xe miễn phí cho tất cả khách tham quan.",
+    "audioUrl": "./audio/vocab/v30-word.mp3",
+    "exampleAudioUrl": "./audio/vocab/v30-example.mp3"
   }
 ]

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Volume2,
   RotateCw,
@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import ModalDialog from './ModalDialog';
 import { getNextLabel, isCardDue, rateCard } from '../utils/srs';
-import { speakText } from '../utils/speech';
+import { speakText, stopSpeech } from '../utils/speech';
 
 const FILTER_LABELS = [
   { id: 'due', label: 'Cần ôn hôm nay' },
@@ -39,6 +39,8 @@ export default function VocabModule({
   const [importStatus, setImportStatus] = useState(null);
   const [speechError, setSpeechError] = useState('');
 
+  useEffect(() => () => stopSpeech(), []);
+
   const stats = useMemo(() => {
     let due = 0;
     let mastered = 0;
@@ -59,11 +61,12 @@ export default function VocabModule({
   const safeIndex = filteredWords.length > 0 ? Math.min(currentIndex, filteredWords.length - 1) : 0;
   const activeWord = filteredWords[safeIndex] || null;
 
-  const handleSpeak = (text, e) => {
+  const handleSpeak = (text, e, audioUrl = '') => {
     if (e) e.stopPropagation();
     setSpeechError('');
     speakText(text, {
       rate: speed,
+      audioUrl,
       onError: (msg) => setSpeechError(msg),
     });
   };
@@ -327,7 +330,7 @@ Hãy cho tôi: (1) Cách đọc mẹo bằng tiếng Việt gần gũi, (2) 1 m�
                   </span>
                   <button
                     type="button"
-                    onClick={(e) => handleSpeak(activeWord.word, e)}
+                    onClick={(e) => handleSpeak(activeWord.word, e, activeWord.audioUrl)}
                     className="inline-flex items-center gap-1.5 rounded-xl bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100"
                   >
                     <Volume2 className="h-4 w-4" /> Nghe ({speed.toFixed(1)}x)
@@ -360,7 +363,7 @@ Hãy cho tôi: (1) Cách đọc mẹo bằng tiếng Việt gần gũi, (2) 1 m�
                   </div>
                   <button
                     type="button"
-                    onClick={(e) => handleSpeak(activeWord.word, e)}
+                    onClick={(e) => handleSpeak(activeWord.word, e, activeWord.audioUrl)}
                     className="rounded-xl bg-white p-2 text-blue-600 shadow-sm hover:bg-blue-50"
                     title="Nghe từ"
                   >
@@ -373,7 +376,7 @@ Hãy cho tôi: (1) Cách đọc mẹo bằng tiếng Việt gần gũi, (2) 1 m�
                     <p className="text-sm font-medium text-slate-800">{activeWord.example}</p>
                     <button
                       type="button"
-                      onClick={(e) => handleSpeak(activeWord.example, e)}
+                      onClick={(e) => handleSpeak(activeWord.example, e, activeWord.exampleAudioUrl)}
                       className="shrink-0 rounded-lg bg-slate-100 p-1.5 text-slate-600 hover:bg-slate-200"
                       title="Nghe câu ví dụ"
                     >
@@ -461,7 +464,7 @@ Hãy cho tôi: (1) Cách đọc mẹo bằng tiếng Việt gần gũi, (2) 1 m�
                     </div>
                     <button
                       type="button"
-                      onClick={(e) => handleSpeak(item.word, e)}
+                      onClick={(e) => handleSpeak(item.word, e, item.audioUrl)}
                       className="rounded-lg bg-blue-50 p-2 text-blue-600 hover:bg-blue-100"
                     >
                       <Volume2 className="h-4 w-4" />

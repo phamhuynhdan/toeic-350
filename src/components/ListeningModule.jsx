@@ -118,11 +118,17 @@ export default function ListeningModule({
       return;
     }
 
+    const presetAudioUrl =
+      activeItem.audioUrls?.[listeningState.accent] ||
+      activeItem.audioUrls?.['en-US'] ||
+      '';
+
     const runTts = () => {
       speakText(activeItem.transcript, {
         rate: listeningState.speed,
         accent: listeningState.accent,
         voiceURI: listeningState.voiceURI,
+        audioUrl: presetAudioUrl,
         onStart: () => setIsPlaying(true),
         onEnd: () => {
           if (loopRef.current) {
