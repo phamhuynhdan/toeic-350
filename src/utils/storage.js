@@ -1,5 +1,35 @@
 export const STORAGE_KEY = 'toeic350_app_state_v1';
 
+export const ALLOWED_GEMINI_MODELS = [
+  'gemini-4-hydrogen',
+  'gemini-4-neon',
+  'gemini-3.5-flash-lite',
+];
+
+export function extractShareSettingsFromHash(hashString) {
+  const raw = String(hashString || '').replace(/^#/, '');
+  if (!raw) return null;
+  const params = new URLSearchParams(raw);
+  const key = (params.get('key') || '').trim();
+  if (!key) return null;
+  const model = (params.get('model') || '').trim();
+  const patch = { geminiApiKey: key };
+  if (ALLOWED_GEMINI_MODELS.includes(model)) {
+    patch.geminiModel = model;
+  }
+  return patch;
+}
+
+export function buildShareKeyUrl(apiKey, model) {
+  const cleanKey = String(apiKey || '').trim();
+  if (!cleanKey) return '';
+  const params = new URLSearchParams({ key: cleanKey });
+  if (ALLOWED_GEMINI_MODELS.includes(model)) {
+    params.set('model', model);
+  }
+  return `${window.location.origin}${window.location.pathname}#${params.toString()}`;
+}
+
 export function getTodayKey(date = new Date()) {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, '0');

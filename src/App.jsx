@@ -7,11 +7,14 @@ import {
   Settings,
   Sparkles,
   GraduationCap,
+  CheckCircle2,
+  X,
 } from 'lucide-react';
 import vocabSeed from './data/vocab.json';
 import grammarSeed from './data/grammar.json';
 import listeningSeed from './data/listening.json';
 import {
+  extractShareSettingsFromHash,
   getDefaultState,
   getTodayKey,
   loadState,
@@ -46,12 +49,41 @@ export default function App() {
   const [aiContextLabel, setAiContextLabel] = useState('');
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState('');
+  const [shareKeyNotice, setShareKeyNotice] = useState(false);
 
   const mainAreaRef = useRef(null);
 
   useEffect(() => {
     saveState(appState);
   }, [appState]);
+
+  // Auto-import Gemini API Key from private share hash (#key=...&model=...)
+  useEffect(() => {
+    const applyHashKey = () => {
+      const patch = extractShareSettingsFromHash(window.location.hash);
+      if (!patch) return;
+      setAppState((prev) => ({
+        ...prev,
+        settings: { ...prev.settings, ...patch },
+      }));
+      window.history.replaceState(
+        null,
+        '',
+        window.location.pathname + window.location.search
+      );
+      setShareKeyNotice(true);
+    };
+
+    applyHashKey();
+    window.addEventListener('hashchange', applyHashKey);
+    return () => window.removeEventListener('hashchange', applyHashKey);
+  }, []);
+
+  useEffect(() => {
+    if (!shareKeyNotice) return undefined;
+    const timer = setTimeout(() => setShareKeyNotice(false), 8000);
+    return () => clearTimeout(timer);
+  }, [shareKeyNotice]);
 
   // Active minute tracking while studying in vocab/grammar/listening tabs
   useEffect(() => {
@@ -335,6 +367,25 @@ export default function App() {
 
         {/* Study Workspace */}
         <main ref={mainAreaRef} className="mx-auto w-full max-w-5xl flex-1 px-4 pt-5 pb-24 lg:px-6 lg:pb-8">
+          {shareKeyNotice && (
+            <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900 shadow-sm">
+              <div className="flex items-center gap-2.5">
+                <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
+                <span>
+                  Đã tự động cài đặt Gemini API Key từ link chia sẻ! Bạn có thể bấm &quot;Hỏi Gia sư AI&quot; để dùng ngay.
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShareKeyNotice(false)}
+                aria-label="Đóng thông báo"
+                className="rounded-lg p-1 text-emerald-700 hover:bg-emerald-100"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          )}
+
           {activeTab === 'dashboard' && (
             <Dashboard
               appState={appState}

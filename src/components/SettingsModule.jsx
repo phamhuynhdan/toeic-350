@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   KeyRound,
   Eye,
@@ -11,9 +11,11 @@ import {
   Bookmark,
   Loader2,
   ExternalLink,
+  Link2,
+  Check,
 } from 'lucide-react';
 import { testGeminiConnection } from '../utils/gemini';
-import { exportBackupJson, validateBackupData } from '../utils/storage';
+import { buildShareKeyUrl, exportBackupJson, validateBackupData } from '../utils/storage';
 
 export default function SettingsModule({
   appState,
@@ -27,7 +29,20 @@ export default function SettingsModule({
   const [showKey, setShowKey] = useState(false);
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState(null);
+  const [shareCopied, setShareCopied] = useState(false);
+  const [shareFeedback, setShareFeedback] = useState(null);
   const [restoreFeedback, setRestoreFeedback] = useState(null);
+
+  useEffect(() => {
+    setApiKey(appState.settings.geminiApiKey || '');
+    setModel(appState.settings.geminiModel || 'gemini-4-hydrogen');
+  }, [appState.settings.geminiApiKey, appState.settings.geminiModel]);
+
+  useEffect(() => {
+    if (!shareCopied) return undefined;
+    const timer = setTimeout(() => setShareCopied(false), 2500);
+    return () => clearTimeout(timer);
+  }, [shareCopied]);
 
   const handleSaveAndTest = async (e) => {
     e.preventDefault();
@@ -47,6 +62,49 @@ export default function SettingsModule({
         ? 'Đã lưu API Key vào trình duyệt (localStorage).'
         : 'Đã xóa API Key khỏi trình duyệt.',
     });
+  };
+
+  const handleCopyShareLink = async () => {
+    const cleanKey = apiKey.trim();
+    if (!cleanKey) {
+      setShareFeedback({
+        ok: false,
+        message: 'Vui lòng nhập API Key trước khi tạo link chia sẻ.',
+      });
+      return;
+    }
+
+    onSaveSettings({ geminiApiKey: cleanKey, geminiModel: model });
+    const url = buildShareKeyUrl(cleanKey, model);
+
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+      } else {
+        const textarea = document.createElement('textarea');
+        textarea.value = url;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        const ok = document.execCommand('copy');
+        textarea.remove();
+        if (!ok) throw new Error('Clipboard copy failed');
+      }
+      setShareCopied(true);
+      setShareFeedback({
+        ok: true,
+        message:
+          'Đã copy link chia sẻ! Gửi riêng qua Zalo/Messenger cho bạn của bạn — bấm vào link là tự lưu key (không đăng link này công khai).',
+      });
+    } catch {
+      setShareFeedback({
+        ok: false,
+        message:
+          'Trình duyệt chặn tự động copy. Vui lòng thử lại hoặc sao chép key thủ công.',
+      });
+    }
   };
 
   const handleImportBackup = async (e) => {
@@ -115,6 +173,9 @@ export default function SettingsModule({
               Bấm nút <strong>Create API key</strong> → bấm Copy đoạn mã (bắt đầu bằng <code>AIza...</code>).
             </li>
             <li>Dán vào ô bên dưới rồi bấm <strong>Lưu &amp; Kiểm tra kết nối</strong> (máy tự nhớ cho các lần sau).</li>
+            <li>
+              Muốn chia sẻ cho bạn bè dùng chung? Bấm <strong>Copy link chia sẻ cho bạn bè</strong> và gửi riêng qua Zalo/Messenger — bạn của bạn mở link 1 lần là tự lưu key luôn.
+            </li>
           </ol>
         </div>
 
@@ -171,8 +232,32 @@ export default function SettingsModule({
             >
               Chỉ lưu Key
             </button>
+            <button
+              type="button"
+              onClick={handleCopyShareLink}
+              disabled={!apiKey.trim()}
+              className="inline-flex items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm font-semibold text-indigo-700 hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {shareCopied ? <Check className="h-4 w-4 text-emerald-600" /> : <Link2 className="h-4 w-4" />}
+              {shareCopied ? 'Đã copy link chia sẻ' : 'Copy link chia sẻ cho bạn bè'}
+            </button>
           </div>
         </form>
+
+        {shareFeedback && (
+          <div
+            className={`mt-3 flex items-start gap-2 rounded-xl p-3 text-xs font-medium sm:text-sm ${
+              shareFeedback.ok ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800'
+            }`}
+          >
+            {shareFeedback.ok ? (
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+            ) : (
+              <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
+            )}
+            <span>{shareFeedback.message}</span>
+          </div>
+        )}
 
         {testResult && (
           <div
