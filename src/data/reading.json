@@ -1,0 +1,278 @@
+[
+  {
+    "id": "r01",
+    "week": 20,
+    "stage": "stage-2",
+    "category": "part6",
+    "tag": "toeic",
+    "docType": "Email nội bộ",
+    "title": "Bảo trì máy chủ cuối tuần",
+    "passage": "To: All Staff\nFrom: IT Support\nSubject: Scheduled Server Maintenance\n\nOur internal file server will undergo scheduled maintenance this Friday from 6:00 p.m. to 9:00 p.m. During this window, shared folders and cloud backups will be temporarily unavailable. _______, please save your local copies before leaving the office. Normal access will resume on Saturday morning.",
+    "translation": "Gửi: Toàn thể nhân viên\nTừ: Hỗ trợ CNTT\nChủ đề: Bảo trì máy chủ định kỳ\n\nMáy chủ lưu trữ nội bộ sẽ được bảo trì định kỳ vào thứ Sáu này từ 18:00 đến 21:00. Trong khoảng thời gian này, các thư mục dùng chung và sao lưu đám mây sẽ tạm thời không khả dụng. Vì vậy, vui lòng lưu bản sao trên máy trước khi rời văn phòng. Quyền truy cập bình thường sẽ khôi phục vào sáng thứ Bảy.",
+    "paraphrases": [
+      { "inText": "undergo scheduled maintenance", "inQuestion": "planned system update / servicing", "meaningVi": "bảo trì định kỳ" },
+      { "inText": "temporarily unavailable", "inQuestion": "out of service for a short time", "meaningVi": "tạm thời không dùng được" },
+      { "inText": "resume", "inQuestion": "start again / return to normal", "meaningVi": "hoạt động trở lại" }
+    ],
+    "questions": [
+      {
+        "id": "r01-q1",
+        "question": "Từ nối nào phù hợp nhất điền vào chỗ trống _______?",
+        "options": ["However", "Therefore", "Although", "Because"],
+        "correctIndex": 1,
+        "explanation": "Câu trước nêu hệ quả ('thư mục dùng chung tạm ngưng'), câu sau đưa ra lời khuyên cần làm ('lưu bản sao trên máy') → dùng 'Therefore' (Vì vậy)."
+      },
+      {
+        "id": "r01-q2",
+        "question": "Nhân viên được yêu cầu làm gì trước khi về?",
+        "options": [
+          "Tắt toàn bộ máy chủ ở tầng 3.",
+          "Lưu bản sao tài liệu về máy cá nhân.",
+          "Gửi mật khẩu Wi-Fi cho phòng IT.",
+          "Đi làm vào tối thứ Bảy."
+        ],
+        "correctIndex": 1,
+        "explanation": "Trong email ghi rõ: 'please save your local copies before leaving the office'."
+      }
+    ]
+  },
+  {
+    "id": "r02",
+    "week": 22,
+    "stage": "stage-2",
+    "category": "part6",
+    "tag": "toeic",
+    "docType": "Thông báo nội bộ",
+    "title": "Hội thảo an toàn phòng Lab",
+    "passage": "NOTICE — Engineering Department\nAll new technicians and interns must attend the mandatory safety orientation on April 10 at 1:30 p.m. in Lab 204. The session covers proper grounding, ESD wrist-strap usage, and emergency shutoff procedures. _______ If you have a scheduling conflict, notify Ms. Linh before April 8.",
+    "translation": "THÔNG BÁO — Phòng Kỹ thuật\nTất cả kỹ thuật viên mới và thực tập sinh phải tham dự buổi hướng dẫn an toàn bắt buộc vào ngày 10/4 lúc 13:30 tại Lab 204. Buổi học gồm tiếp địa đúng cách, dùng vòng tay chống tĩnh điện ESD và quy trình ngắt nguồn khẩn cấp. Nếu bị trùng lịch, vui lòng báo cho cô Linh trước ngày 8/4.",
+    "paraphrases": [
+      { "inText": "mandatory safety orientation", "inQuestion": "required training session", "meaningVi": "buổi hướng dẫn an toàn bắt buộc" },
+      { "inText": "scheduling conflict", "inQuestion": "unable to attend at that time", "meaningVi": "bị trùng lịch" },
+      { "inText": "notify", "inQuestion": "inform / let someone know", "meaningVi": "thông báo cho" }
+    ],
+    "questions": [
+      {
+        "id": "r02-q1",
+        "question": "Câu nào chèn vào chỗ trống _______ mạch lạc nhất?",
+        "options": [
+          "Please bring your employee badge for attendance check-in.",
+          "The cafeteria menu will change next Monday.",
+          "All laptops were discounted by 20 percent.",
+          "Parking tickets must be paid in cash."
+        ],
+        "correctIndex": 0,
+        "explanation": "Câu trước giới thiệu nội dung buổi tập huấn, câu sau nói về trường hợp trùng lịch → câu chèn liên quan nhất là mang thẻ nhân viên để điểm danh."
+      },
+      {
+        "id": "r02-q2",
+        "question": "Người không thể tham dự cần làm gì?",
+        "options": [
+          "Liên hệ cô Linh trước ngày 8/4.",
+          "Tự mua vòng tay ESD ở ngoài.",
+          "Đợi thông báo vào tháng 5.",
+          "Hủy thẻ nhân viên."
+        ],
+        "correctIndex": 0,
+        "explanation": "Câu cuối ghi: 'If you have a scheduling conflict, notify Ms. Linh before April 8'."
+      }
+    ]
+  },
+  {
+    "id": "r03",
+    "week": 26,
+    "stage": "stage-3",
+    "category": "part7",
+    "tag": "toeic",
+    "docType": "Chính sách bảo hành",
+    "title": "Điều kiện hoàn tiền & Đổi trả thiết bị",
+    "passage": "Apex Electronics — Return & Warranty Policy\nCustomers who return defective items within 30 days of purchase are eligible for a full refund or free replacement. To expedite processing, please attach your original receipt and write a brief description of the fault. Please note that expedited shipping fees and physical damage caused by improper voltage are excluded from this coverage.",
+    "translation": "Apex Electronics — Chính sách đổi trả & bảo hành\nKhách hàng trả lại sản phẩm lỗi trong vòng 30 ngày kể từ ngày mua đủ điều kiện được hoàn tiền đầy đủ hoặc đổi mới miễn phí. Để đẩy nhanh xử lý, vui lòng đính kèm biên lai gốc và mô tả ngắn lỗi gặp phải. Lưu ý phí giao hàng nhanh và hư hỏng vật lý do cấp sai điện áp không thuộc phạm vi bảo hành này.",
+    "paraphrases": [
+      { "inText": "defective items", "inQuestion": "faulty products", "meaningVi": "sản phẩm bị lỗi" },
+      { "inText": "eligible for a full refund", "inQuestion": "can receive all money back", "meaningVi": "đủ điều kiện hoàn đủ tiền" },
+      { "inText": "expedite processing", "inQuestion": "speed up the request", "meaningVi": "đẩy nhanh quá trình xử lý" },
+      { "inText": "excluded from this coverage", "inQuestion": "not included in the warranty", "meaningVi": "không được bảo hành" }
+    ],
+    "questions": [
+      {
+        "id": "r03-q1",
+        "question": "How can a customer speed up a return request?",
+        "options": [
+          "By buying a second device.",
+          "By including proof of purchase and fault details.",
+          "By paying an extra expedited fee.",
+          "By visiting the factory directly."
+        ],
+        "correctIndex": 1,
+        "explanation": "'attach your original receipt and write a brief description of the fault' ↔ 'including proof of purchase and fault details'."
+      },
+      {
+        "id": "r03-q2",
+        "question": "Which case is NOT covered by the policy?",
+        "options": [
+          "A faulty sensor returned after 12 days.",
+          "A replacement requested within 25 days.",
+          "A board burned by connecting the wrong supply voltage.",
+          "A refund request with the original receipt."
+        ],
+        "correctIndex": 2,
+        "explanation": "Đoạn cuối ghi rõ 'physical damage caused by improper voltage are excluded'."
+      },
+      {
+        "id": "r03-q3",
+        "question": "What does 'eligible' in line 2 mean?",
+        "options": ["Qualified", "Delayed", "Expensive", "Canceled"],
+        "correctIndex": 0,
+        "explanation": "'be eligible for' = 'qualified for' (đủ điều kiện)."
+      }
+    ]
+  },
+  {
+    "id": "r04",
+    "week": 41,
+    "stage": "stage-4",
+    "category": "part7",
+    "tag": "toeic",
+    "docType": "Đoạn kép (Email + Vận chuyển)",
+    "title": "Đối chiếu đơn cảm biến & Lịch lắp đặt",
+    "passage": "[Email from Project Lead — Aug 10]\nPhase 2 (Sensor Calibration) is scheduled to begin on August 15. We need all 40 optical sensors delivered before 10:00 a.m. that day so the testing line can start on time.\n\n[Vendor Update — Aug 12]\nRegarding Purchase Order #408: due to port congestion, only 25 optical sensors are currently in stock and will arrive on August 14. The remaining 15 units are scheduled to ship on August 18 at no extra delivery charge.",
+    "translation": "[Email Trưởng dự án — 10/8]\nGiai đoạn 2 (Hiệu chuẩn cảm biến) dự kiến bắt đầu ngày 15/8. Chúng tôi cần nhận đủ 40 cảm biến quang trước 10h sáng hôm đó để dây chuyền kiểm tra chạy đúng lịch.\n\n[Cập nhật Nhà cung cấp — 12/8]\nVề đơn hàng #408: do tắc nghẽn cảng, hiện chỉ có sẵn 25 cảm biến quang và sẽ giao ngày 14/8. 15 chiếc còn lại dự kiến giao ngày 18/8 mà không thu thêm phí vận chuyển.",
+    "paraphrases": [
+      { "inText": "scheduled to begin", "inQuestion": "planned start date", "meaningVi": "dự kiến bắt đầu" },
+      { "inText": "only 25 ... are in stock", "inQuestion": "temporary inventory shortage", "meaningVi": "thiếu tồn kho tạm thời" },
+      { "inText": "at no extra delivery charge", "inQuestion": "free shipping", "meaningVi": "miễn phí vận chuyển" }
+    ],
+    "questions": [
+      {
+        "id": "r04-q1",
+        "question": "How many sensors will be missing on August 15?",
+        "options": ["10", "15", "25", "40"],
+        "correctIndex": 1,
+        "explanation": "Cần 40 chiếc, ngày 14/8 chỉ nhận được 25 chiếc → ngày 15/8 còn thiếu 15 chiếc."
+      },
+      {
+        "id": "r04-q2",
+        "question": "What will most likely happen to Phase 2?",
+        "options": [
+          "It will finish three days early.",
+          "Its full calibration schedule will likely be delayed.",
+          "It will switch to a different building.",
+          "All 40 sensors will be returned."
+        ],
+        "correctIndex": 1,
+        "explanation": "Phần còn thiếu tận 18/8 mới giao (trễ so với mốc 15/8) nên lịch hiệu chuẩn đủ 40 cảm biến sẽ bị lùi."
+      },
+      {
+        "id": "r04-q3",
+        "question": "What compensation does the vendor provide?",
+        "options": [
+          "A 20% discount on the entire order.",
+          "Free shipping for the delayed batch.",
+          "Extra test equipment on loan.",
+          "Immediate cancellation without penalty."
+        ],
+        "correctIndex": 1,
+        "explanation": "'at no extra delivery charge' ↔ 'Free shipping' cho đợt giao bù."
+      }
+    ]
+  },
+  {
+    "id": "r05",
+    "week": 50,
+    "stage": "stage-5",
+    "category": "datasheet",
+    "tag": "et-telecom",
+    "docType": "Datasheet Linh kiện",
+    "title": "LDO-330 — IC Ổn áp tuyến tính 3.3V",
+    "passage": "LDO-330 LOW-DROPOUT VOLTAGE REGULATOR (EXCERPT)\n\n1. Absolute Maximum Ratings (beyond this may cause permanent damage):\n- Input Voltage (VIN): -0.3 V to +6.0 V\n- Junction Temp (TJ): -40 °C to +125 °C\n\n2. Electrical Characteristics (VOUT = 3.3 V, TJ = 25 °C):\n- Output Current (IOUT): Max 500 mA\n- Dropout Voltage (VDROP): 250 mV (Typ) at 500 mA\n- Quiescent Current (IQ): 45 µA (Typ)\n\n3. Pin Notes:\n- /EN (Pin 3, Active-Low): Pull LOW to enable output; pull HIGH to enter shutdown.\n- Application Note: Place a 10 µF decoupling capacitor close to VIN and GND.",
+    "translation": "Trích đoạn Datasheet IC ổn áp LDO-330:\n1. Giới hạn chịu đựng tối đa (vượt quá có thể hỏng vĩnh viễn): VIN từ -0.3V đến +6.0V; Nhiệt độ mối nối -40°C đến +125°C.\n2. Đặc tính điện (VOUT = 3.3V): Dòng ra tối đa 500mA; Điện áp sụt (Dropout) điển hình 250mV tại 500mA; Dòng tĩnh (IQ) 45µA.\n3. Ghi chú chân: /EN (mức thấp tích cực): kéo LOW để bật ngõ ra, kéo HIGH để tắt. Đặt tụ lọc nguồn 10µF sát chân VIN và GND.",
+    "paraphrases": [
+      { "inText": "permanent damage", "inQuestion": "irreversible chip failure", "meaningVi": "hỏng chip vĩnh viễn" },
+      { "inText": "dropout voltage", "inQuestion": "minimum VIN − VOUT gap", "meaningVi": "điện áp rơi tối thiểu qua LDO" },
+      { "inText": "decoupling capacitor", "inQuestion": "bypass filter cap near supply pin", "meaningVi": "tụ lọc nhiễu nguồn đặt sát chân cấp điện" }
+    ],
+    "questions": [
+      {
+        "id": "r05-q1",
+        "question": "What minimum VIN is typically needed for a stable 3.3 V output at 500 mA?",
+        "options": ["3.05 V", "3.30 V", "3.55 V", "6.20 V"],
+        "correctIndex": 2,
+        "explanation": "VIN(min) = VOUT + VDROP = 3.30 V + 0.25 V = 3.55 V."
+      },
+      {
+        "id": "r05-q2",
+        "question": "How do you TURN ON the regulator output?",
+        "options": [
+          "Connect /EN (Pin 3) to LOW (GND).",
+          "Connect /EN (Pin 3) to +6.5 V.",
+          "Remove the decoupling capacitor.",
+          "Short VIN to VOUT."
+        ],
+        "correctIndex": 0,
+        "explanation": "Datasheet ghi rõ '/EN (Active-Low): Pull LOW to enable output'."
+      },
+      {
+        "id": "r05-q3",
+        "question": "What happens if a designer feeds 9 V into VIN?",
+        "options": [
+          "It runs with lower quiescent current.",
+          "It exceeds Absolute Maximum Ratings and can destroy the IC.",
+          "It doubles the maximum output current to 1 A.",
+          "It automatically shuts down safely forever."
+        ],
+        "correctIndex": 1,
+        "explanation": "Absolute Max VIN là +6.0 V → cấp 9 V sẽ vượt giới hạn và có thể gây hỏng vĩnh viễn."
+      }
+    ]
+  },
+  {
+    "id": "r06",
+    "week": 61,
+    "stage": "stage-5",
+    "category": "datasheet",
+    "tag": "et-telecom",
+    "docType": "Thông số Quang & Email FAE",
+    "title": "Đánh giá suy hao tuyến cáp quang SFP 1310nm",
+    "passage": "[SFP-1G-LX Module Summary]\n- Wavelength: 1310 nm (Single-mode fiber)\n- Tx Launch Power: -9.5 dBm to -3.0 dBm\n- Rx Sensitivity: -19.0 dBm (Min)\n- Fiber Attenuation: 0.35 dB/km (Typ)\n\n[Field Engineer Email]\nWe installed a 10 km link using two splices (0.3 dB each) and two connectors (0.5 dB each). After testing, Rx power dropped by 6 dB more than calculated. Please inspect the LC connectors for dust before replacing the transceiver.",
+    "translation": "[Tóm tắt Module quang SFP-1G-LX]\n- Bước sóng: 1310nm (cáp đơn mốt). Công suất phát Tx: -9.5 đến -3.0 dBm. Độ nhạy thu Rx tối thiểu: -19.0 dBm. Suy hao cáp: 0.35 dB/km.\n\n[Email kỹ sư hiện trường]\nChúng tôi lắp tuyến 10 km với 2 mối hàn (0.3 dB/mối) và 2 đầu nối (0.5 dB/đầu). Sau khi đo, công suất thu Rx giảm thêm 6 dB so với tính toán. Vui lòng kiểm tra bụi ở đầu nối LC trước khi thay bộ thu phát.",
+    "paraphrases": [
+      { "inText": "attenuation", "inQuestion": "signal loss (dB)", "meaningVi": "suy hao tín hiệu" },
+      { "inText": "inspect ... for dust", "inQuestion": "clean and check contamination", "meaningVi": "kiểm tra bụi bẩn / vệ sinh đầu nối" },
+      { "inText": "transceiver", "inQuestion": "optical Tx/Rx module", "meaningVi": "bộ thu phát tín hiệu" }
+    ],
+    "questions": [
+      {
+        "id": "r06-q1",
+        "question": "What is the expected total theoretical loss for the 10 km link (fiber + splices + connectors)?",
+        "options": ["3.5 dB", "5.1 dB", "6.0 dB", "10.0 dB"],
+        "correctIndex": 1,
+        "explanation": "Suy hao cáp: 10 × 0.35 = 3.5 dB; 2 mối hàn: 0.6 dB; 2 đầu nối: 1.0 dB → Tổng = 5.1 dB."
+      },
+      {
+        "id": "r06-q2",
+        "question": "What action should be taken FIRST?",
+        "options": [
+          "Order a brand-new transceiver immediately.",
+          "Inspect and clean the LC connectors.",
+          "Cut the 10 km fiber in half.",
+          "Lower the baud rate to 9600."
+        ],
+        "correctIndex": 1,
+        "explanation": "Email yêu cầu kiểm tra đầu nối LC ('inspect the LC connectors for dust') TRƯỚC KHI thay module."
+      },
+      {
+        "id": "r06-q3",
+        "question": "If the received power falls to -23 dBm, what does the spec imply?",
+        "options": [
+          "The signal is stronger than Rx sensitivity.",
+          "The signal is too weak for reliable reception (below -19 dBm).",
+          "Wavelength automatically changes to 850 nm.",
+          "The connector is guaranteed clean."
+        ],
+        "correctIndex": 1,
+        "explanation": "Độ nhạy thu tối thiểu là -19.0 dBm, vì vậy -23 dBm yếu hơn ngưỡng 4 dB → mất ổn định/mất kết nối."
+      }
+    ]
+  }
+]

@@ -1,0 +1,122 @@
+[
+  {
+    "id": "bite-01",
+    "topic": "Mạch LED & Điện trở hạn dòng",
+    "terms": [
+      { "word": "current-limiting resistor", "ipa": "/ˈkʌr.ənt ˈlɪm.ɪ.tɪŋ rɪˈzɪs.tər/", "pos": "n", "meaning": "điện trở hạn dòng" },
+      { "word": "polarity", "ipa": "/pəˈlær.ə.ti/", "pos": "n", "meaning": "cực tính (+ / -)" }
+    ],
+    "sampleEn": "Always add a current-limiting resistor in series with an LED and double-check its polarity.",
+    "sampleVi": "Luôn mắc nối tiếp một điện trở hạn dòng với LED và kiểm tra kỹ cực tính của nó."
+  },
+  {
+    "id": "bite-02",
+    "topic": "Đồng hồ vạn năng & Đo ngắn mạch",
+    "terms": [
+      { "word": "continuity test", "ipa": "/ˌkɒn.tɪˈnjuː.ə.ti test/", "pos": "n", "meaning": "kiểm tra thông mạch" },
+      { "word": "short circuit", "ipa": "/ʃɔːt ˈsɜː.kɪt/", "pos": "n", "meaning": "ngắn mạch / chập mạch" }
+    ],
+    "sampleEn": "Run a continuity test first to verify there is no short circuit between VCC and GND.",
+    "sampleVi": "Hãy đo thông mạch trước để chắc chắn không bị chập nguồn VCC với mass GND."
+  },
+  {
+    "id": "bite-03",
+    "topic": "Chân GPIO & Trở kéo lên",
+    "terms": [
+      { "word": "pull-up resistor", "ipa": "/ˈpʊl.ʌp rɪˈzɪs.tər/", "pos": "n", "meaning": "điện trở kéo lên" },
+      { "word": "floating pin", "ipa": "/ˈfləʊ.tɪŋ pɪn/", "pos": "n", "meaning": "chân bị bỏ nổi (chưa xác định mức logic)" }
+    ],
+    "sampleEn": "Enable the internal pull-up resistor so the button input does not act as a floating pin.",
+    "sampleVi": "Bật điện trở kéo lên nội để chân nút nhấn không bị thả nổi mức logic."
+  },
+  {
+    "id": "bite-04",
+    "topic": "Giao tiếp UART cơ bản",
+    "terms": [
+      { "word": "baud rate", "ipa": "/bɔːd reɪt/", "pos": "n", "meaning": "tốc độ truyền ký tự (bit/giây)" },
+      { "word": "garbled characters", "ipa": "/ˈɡɑː.bəld ˈkær.ɪk.təz/", "pos": "n", "meaning": "ký tự rác / lỗi font trên terminal" }
+    ],
+    "sampleEn": "If you see garbled characters on the serial monitor, verify that both sides share the same baud rate.",
+    "sampleVi": "Nếu thấy ký tự rác trên màn hình Serial, hãy kiểm tra hai bên đã cùng tốc độ baud chưa."
+  },
+  {
+    "id": "bite-05",
+    "topic": "Tụ lọc nguồn Decoupling",
+    "terms": [
+      { "word": "decoupling capacitor", "ipa": "/diːˈkʌp.lɪŋ kəˈpæs.ɪ.tər/", "pos": "n", "meaning": "tụ lọc nhiễu nguồn" },
+      { "word": "voltage ripple", "ipa": "/ˈvəʊl.tɪdʒ ˈrɪp.əl/", "pos": "n", "meaning": "độ gợn sóng điện áp" }
+    ],
+    "sampleEn": "Place a 100 nF decoupling capacitor close to the MCU supply pin to reduce voltage ripple.",
+    "sampleVi": "Đặt tụ lọc 100 nF sát chân nguồn vi điều khiển để giảm gợn nhiễu điện áp."
+  },
+  {
+    "id": "bite-06",
+    "topic": "Thiết kế mạch PCB",
+    "terms": [
+      { "word": "ground plane", "ipa": "/ɡraʊnd pleɪn/", "pos": "n", "meaning": "mặt phẳng phủ mass" },
+      { "word": "trace width", "ipa": "/treɪs wɪdθ/", "pos": "n", "meaning": "độ rộng đường mạch" }
+    ],
+    "sampleEn": "Use a solid ground plane and calculate the proper trace width for high-current power lines.",
+    "sampleVi": "Hãy phủ mass liền mạch và tính độ rộng đường mạch phù hợp cho đường nguồn dòng lớn."
+  },
+  {
+    "id": "bite-07",
+    "topic": "Đo kiểm với Oscilloscope",
+    "terms": [
+      { "word": "oscilloscope", "ipa": "/əˈsɪl.ə.skəʊp/", "pos": "n", "meaning": "máy hiện sóng" },
+      { "word": "duty cycle", "ipa": "/ˈdjuː.ti ˈsaɪ.kəl/", "pos": "n", "meaning": "chu kỳ nhiệm vụ (tỷ lệ xung cao)" }
+    ],
+    "sampleEn": "Check the PWM signal on the oscilloscope to confirm the duty cycle stays at 50 percent.",
+    "sampleVi": "Kiểm tra tín hiệu PWM trên máy hiện sóng để xác nhận độ rộng xung ở mức 50%."
+  },
+  {
+    "id": "bite-08",
+    "topic": "Sóng RF & Suy hao dB",
+    "terms": [
+      { "word": "attenuation", "ipa": "/əˌten.juˈeɪ.ʃən/", "pos": "n", "meaning": "độ suy hao tín hiệu" },
+      { "word": "impedance matching", "ipa": "/ɪmˈpiː.dəns ˈmætʃ.ɪŋ/", "pos": "n", "meaning": "phối hợp trở kháng" }
+    ],
+    "sampleEn": "Proper 50-ohm impedance matching minimizes reflection and signal attenuation on RF lines.",
+    "sampleVi": "Phối hợp trở kháng 50 ôm đúng chuẩn giúp giảm phản xạ và suy hao trên đường mạch RF."
+  },
+  {
+    "id": "bite-09",
+    "topic": "Truyền dẫn Cáp quang",
+    "terms": [
+      { "word": "transceiver", "ipa": "/trænˈsiː.vər/", "pos": "n", "meaning": "bộ thu phát quang / RF" },
+      { "word": "splice loss", "ipa": "/splaɪs lɒs/", "pos": "n", "meaning": "suy hao mối hàn quang" }
+    ],
+    "sampleEn": "Clean the fiber connectors and measure splice loss before replacing the optical transceiver.",
+    "sampleVi": "Vệ sinh đầu nối quang và đo suy hao mối hàn trước khi thay bộ thu phát quang."
+  },
+  {
+    "id": "bite-10",
+    "topic": "Mạng di động 5G",
+    "terms": [
+      { "word": "latency", "ipa": "/ˈleɪ.tən.si/", "pos": "n", "meaning": "độ trễ truyền dẫn" },
+      { "word": "throughput", "ipa": "/ˈθruː.pʊt/", "pos": "n", "meaning": "thông lượng dữ liệu thực tế" }
+    ],
+    "sampleEn": "5G networks offer higher throughput and lower latency for real-time IoT control.",
+    "sampleVi": "Mạng 5G mang lại thông lượng cao hơn và độ trễ thấp hơn cho điều khiển IoT thời gian thực."
+  },
+  {
+    "id": "bite-11",
+    "topic": "Giao thức IoT (MQTT)",
+    "terms": [
+      { "word": "broker", "ipa": "/ˈbrəʊ.kər/", "pos": "n", "meaning": "máy chủ trung gian MQTT" },
+      { "word": "deep sleep mode", "ipa": "/diːp sliːp məʊd/", "pos": "n", "meaning": "chế độ ngủ sâu tiết kiệm pin" }
+    ],
+    "sampleEn": "The sensor node publishes JSON data to the broker and then enters deep sleep mode.",
+    "sampleVi": "Node cảm biến gửi dữ liệu JSON lên broker rồi chuyển ngay vào chế độ ngủ sâu."
+  },
+  {
+    "id": "bite-12",
+    "topic": "Đọc cảnh báo Datasheet",
+    "terms": [
+      { "word": "permanent damage", "ipa": "/ˈpɜː.mə.nənt ˈdæm.ɪdʒ/", "pos": "n", "meaning": "hư hỏng vĩnh viễn" },
+      { "word": "5V tolerant", "ipa": "/faɪv viː ˈtɒl.ər.ənt/", "pos": "adj", "meaning": "chịu được mức logic 5V" }
+    ],
+    "sampleEn": "Always confirm whether the GPIO pins are 5V tolerant to avoid permanent damage.",
+    "sampleVi": "Luôn kiểm tra xem các chân GPIO có chịu được 5V không để tránh hỏng chip vĩnh viễn."
+  }
+]

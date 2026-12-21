@@ -14,7 +14,12 @@ import {
   Link2,
   Check,
   Share2,
+  Volume2,
+  VolumeX,
+  Smartphone,
 } from 'lucide-react';
+import PwaInstallCard from './PwaInstallCard';
+import { playCelebrateSound } from '../utils/sound';
 import { testGeminiConnection } from '../utils/gemini';
 import {
   GEMINI_MODELS,
@@ -116,13 +121,13 @@ export default function SettingsModule({
         setPackFeedback({ ok: false, message: res.error });
       } else {
         onRestoreState(res.state);
-        const { vocab, grammar, listening } = res.added;
-        const totalAdded = vocab + grammar + listening;
+        const { vocab, grammar, listening, reading = 0 } = res.added;
+        const totalAdded = vocab + grammar + listening + reading;
         setPackFeedback({
           ok: true,
           message:
             totalAdded > 0
-              ? `Đã gộp thêm ${vocab} từ vựng, ${grammar} câu Part 5, ${listening} câu nghe (giữ nguyên toàn bộ tiến độ của bạn)${res.skipped ? `, bỏ qua ${res.skipped} mục trùng` : ''}.`
+              ? `Đã gộp thêm ${vocab} từ vựng, ${grammar} câu Part 5, ${listening} câu nghe, ${reading} bài đọc (giữ nguyên toàn bộ tiến độ của bạn)${res.skipped ? `, bỏ qua ${res.skipped} mục trùng` : ''}.`
               : 'Tất cả đề trong file này đều đã có sẵn trên máy của bạn.',
         });
       }
@@ -135,7 +140,8 @@ export default function SettingsModule({
   const customVocabCount = (appState.vocab.customItems || []).length;
   const customGrammarCount = (appState.grammar.customQuestions || []).length;
   const customListeningCount = (appState.listening.customItems || []).length;
-  const totalCustomCount = customVocabCount + customGrammarCount + customListeningCount;
+  const customReadingCount = (appState.reading?.customPassages || []).length;
+  const totalCustomCount = customVocabCount + customGrammarCount + customListeningCount + customReadingCount;
 
   const handleImportBackup = async (e) => {
     const file = e.target.files?.[0];
@@ -160,6 +166,49 @@ export default function SettingsModule({
 
   return (
     <div className="space-y-6">
+      {/* Sound & Mobile App Install */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="flex items-center gap-2">
+          <Smartphone className="h-5 w-5 text-blue-600" aria-hidden="true" />
+          <h2 className="text-lg font-bold text-slate-900">Âm thanh &amp; Ứng dụng điện thoại</h2>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => {
+              const next = !(appState.settings.soundEnabled ?? true);
+              onSaveSettings({ soundEnabled: next });
+              if (next) playCelebrateSound(true);
+            }}
+            className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${
+              appState.settings.soundEnabled !== false
+                ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+            }`}
+          >
+            {appState.settings.soundEnabled !== false ? (
+              <Volume2 className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <VolumeX className="h-4 w-4" aria-hidden="true" />
+            )}
+            Hiệu ứng âm thanh: {appState.settings.soundEnabled !== false ? 'Bật' : 'Tắt'}
+          </button>
+
+          {appState.settings.soundEnabled !== false && (
+            <button
+              type="button"
+              onClick={() => playCelebrateSound(true)}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+            >
+              Nghe thử chuông
+            </button>
+          )}
+        </div>
+        <div className="mt-4">
+          <PwaInstallCard alwaysShow />
+        </div>
+      </div>
+
       {/* Gemini API Key Section */}
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <div className="flex items-center gap-2">
@@ -319,7 +368,7 @@ export default function SettingsModule({
           Xuất riêng phần từ vựng, câu Part 5 và câu nghe bạn đã nạp thêm để gửi qua Zalo/Messenger cho bạn học cùng nạp — <strong>không ghi đè tiến độ học hay API Key</strong> của người nhận.
         </p>
         <p className="mt-1.5 text-xs font-medium text-slate-600">
-          Hiện có trên máy: <strong>{customVocabCount}</strong> từ vựng • <strong>{customGrammarCount}</strong> câu Part 5 • <strong>{customListeningCount}</strong> câu nghe tự nạp.
+          Hiện có trên máy: <strong>{customVocabCount}</strong> từ vựng • <strong>{customGrammarCount}</strong> câu Part 5 • <strong>{customListeningCount}</strong> câu nghe • <strong>{customReadingCount}</strong> bài đọc tự nạp.
         </p>
 
         <div className="mt-4 flex flex-wrap gap-3">

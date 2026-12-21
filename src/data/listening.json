@@ -283,5 +283,137 @@
       "en-US": "./audio/listening/l15-us.mp3",
       "en-GB": "./audio/listening/l15-gb.mp3"
     }
+  },
+  {
+    "id": "l16",
+    "week": 18,
+    "part": 3,
+    "title": "Part 3 - Giao bo mạch trễ",
+    "transcript": "Woman: Hi Mark, did the courier deliver the circuit boards yet? Man: They just called and said the truck is stuck in traffic. It will arrive around four thirty instead of two.",
+    "translation": "Nữ: Chào Mark, bên vận chuyển đã giao các bo mạch chưa? Nam: Họ vừa gọi báo xe tải bị kẹt xe. Hàng sẽ đến khoảng 4 giờ 30 thay vì 2 giờ.",
+    "audioUrl": "",
+    "keywords": ["courier", "circuit boards", "stuck in traffic", "four thirty"],
+    "questions": [
+      {
+        "id": "l16-q1",
+        "question": "Why will the delivery be late?",
+        "options": [
+          "The order was canceled.",
+          "The truck is delayed by heavy traffic.",
+          "The wrong address was printed.",
+          "The warehouse closed early."
+        ],
+        "correctIndex": 1,
+        "explanation": "Người đàn ông nói xe tải 'is stuck in traffic' → khớp với 'delayed by heavy traffic'.",
+        "paraphrase": "stuck in traffic ↔ delayed by heavy traffic"
+      },
+      {
+        "id": "l16-q2",
+        "question": "When is the shipment expected to arrive?",
+        "options": ["At 2:00 p.m.", "At 3:30 p.m.", "At 4:30 p.m.", "Tomorrow morning."],
+        "correctIndex": 2,
+        "explanation": "Giờ ban đầu là 2 giờ (bẫy), giờ mới cập nhật là 'around four thirty'."
+      }
+    ]
+  },
+  {
+    "id": "l17",
+    "week": 25,
+    "part": 3,
+    "title": "Part 3 - Ngân sách quý",
+    "transcript": "Woman: Have you reviewed the quarterly budget proposal? Man: Yes, I looked over the financial plan this morning. I think we should cut marketing expenses by ten percent before sending it to the board.",
+    "translation": "Nữ: Anh đã xem đề xuất ngân sách quý chưa? Nam: Rồi, sáng nay tôi đã xem qua kế hoạch tài chính. Tôi nghĩ mình nên cắt giảm 10% chi phí tiếp thị trước khi gửi ban giám đốc.",
+    "audioUrl": "",
+    "keywords": ["quarterly budget", "financial plan", "cut expenses", "ten percent"],
+    "questions": [
+      {
+        "id": "l17-q1",
+        "question": "What does the man suggest doing?",
+        "options": [
+          "Hiring more marketing staff.",
+          "Reducing a department's spending.",
+          "Canceling the board meeting.",
+          "Postponing the proposal for a month."
+        ],
+        "correctIndex": 1,
+        "explanation": "'cut marketing expenses' được diễn đạt lại thành 'Reducing a department's spending'.",
+        "paraphrase": "cut marketing expenses ↔ reducing a department's spending"
+      },
+      {
+        "id": "l17-q2",
+        "question": "Who will receive the document after revision?",
+        "options": ["The clients.", "The factory workers.", "The board.", "The suppliers."],
+        "correctIndex": 2,
+        "explanation": "Câu cuối nói rõ 'before sending it to the board' (gửi lên ban giám đốc)."
+      }
+    ]
+  },
+  {
+    "id": "l18",
+    "week": 21,
+    "part": 4,
+    "title": "Part 4 - Thông báo bãi đỗ xe",
+    "transcript": "Attention all staff. The parking garage will be closed this Saturday for repainting. Please use the public lot behind the library and keep your receipt for reimbursement.",
+    "translation": "Chú ý toàn thể nhân viên. Nhà để xe sẽ đóng cửa vào thứ Bảy này để sơn lại. Vui lòng sử dụng bãi đỗ công cộng sau thư viện và giữ biên lai để được hoàn tiền.",
+    "audioUrl": "",
+    "keywords": ["closed", "repainting", "public lot", "keep your receipt", "reimbursement"],
+    "questions": [
+      {
+        "id": "l18-q1",
+        "question": "Why will the parking garage be closed?",
+        "options": [
+          "For electrical inspection.",
+          "To repaint the area.",
+          "For a company festival.",
+          "Because of a water leak."
+        ],
+        "correctIndex": 1,
+        "explanation": "Thông báo nêu rõ mục đích 'for repainting' (để sơn lại)."
+      },
+      {
+        "id": "l18-q2",
+        "question": "What should employees keep?",
+        "options": ["Their parking receipt.", "Their old key card.", "A map to the library.", "Their ID photo."],
+        "correctIndex": 0,
+        "explanation": "'keep your receipt for reimbursement' → giữ biên lai để được hoàn lại chi phí."
+      }
+    ]
+  },
+  {
+    "id": "l19",
+    "week": 20,
+    "part": 4,
+    "title": "Part 4 - Lời nhắn thiếu cảm biến",
+    "transcript": "Hello, this is David from Apex Electronics. We received your order for forty sensors, but we only have twenty-five in stock today. The remaining units will ship next Wednesday at no extra delivery charge.",
+    "translation": "Xin chào, tôi là David từ Apex Electronics. Chúng tôi đã nhận đơn hàng 40 cảm biến của bạn, nhưng hôm nay kho chỉ còn 25 chiếc. Số còn lại sẽ giao vào thứ Tư tới mà không tính thêm phí vận chuyển.",
+    "audioUrl": "",
+    "keywords": ["forty sensors", "twenty-five in stock", "remaining units", "no extra charge"],
+    "questions": [
+      {
+        "id": "l19-q1",
+        "question": "What problem does David mention?",
+        "options": [
+          "The price has increased.",
+          "The wrong sensor model was ordered.",
+          "There is a temporary inventory shortage.",
+          "The delivery fee was unpaid."
+        ],
+        "correctIndex": 2,
+        "explanation": "'only have twenty-five in stock' ↔ 'temporary inventory shortage' (thiếu hụt tồn kho tạm thời).",
+        "paraphrase": "only have 25 in stock ↔ temporary inventory shortage"
+      },
+      {
+        "id": "l19-q2",
+        "question": "What does David offer to compensate?",
+        "options": [
+          "A fifty percent discount.",
+          "Free shipping for the remaining items.",
+          "A gift voucher.",
+          "Same-day courier delivery."
+        ],
+        "correctIndex": 1,
+        "explanation": "'at no extra delivery charge' ↔ 'Free shipping' (miễn phí giao phần hàng còn lại)."
+      }
+    ]
   }
 ]

@@ -1,0 +1,841 @@
+[
+  {
+    "stageId": "stage-1",
+    "title": "Thi thử cuối Chặng 1 — Đo điểm mốc 350 TOEIC",
+    "subtitle": "5 câu Nghe (Part 1-2) + 7 câu Đọc (Từ vựng & Ngữ pháp nền tảng)",
+    "durationMinutes": 12,
+    "scoring": {
+      "type": "toeic",
+      "floorScore": 140,
+      "ceilScore": 380,
+      "passScore": 320,
+      "targetScore": 350
+    },
+    "questions": [
+      {
+        "id": "se1-q1",
+        "section": "listening",
+        "partLabel": "Part 1",
+        "audioScript": "A woman is typing on a laptop at her desk.",
+        "speechRate": 0.92,
+        "question": "Nghe câu mô tả tranh và chọn ý đúng nhất:",
+        "options": [
+          "Một người phụ nữ đang gõ máy tính xách tay tại bàn làm việc.",
+          "Một người phụ nữ đang gọi điện thoại trong phòng họp.",
+          "Một người đàn ông đang sửa máy tính trên sàn nhà.",
+          "Hai người đang bắt tay nhau trước cửa văn phòng."
+        ],
+        "correctIndex": 0,
+        "explanation": "Từ khóa cần bắt: 'woman' (phụ nữ), 'typing on a laptop' (đang gõ laptop), 'at her desk' (tại bàn)."
+      },
+      {
+        "id": "se1-q2",
+        "section": "listening",
+        "partLabel": "Part 2",
+        "audioScript": "When does the morning meeting start?",
+        "speechRate": 0.95,
+        "question": "Nghe câu hỏi và chọn câu trả lời phù hợp nhất:",
+        "options": [
+          "At nine thirty in Room B.",
+          "Yes, I met the manager yesterday.",
+          "It is on the second floor."
+        ],
+        "correctIndex": 0,
+        "explanation": "Câu hỏi 'When' (Khi nào) → chọn mốc thời gian 'At nine thirty'. Đáp án B bẫy Yes/No và từ gần âm 'meet/met', C trả lời cho 'Where'."
+      },
+      {
+        "id": "se1-q3",
+        "section": "listening",
+        "partLabel": "Part 2",
+        "audioScript": "Who will prepare the sales report this week?",
+        "speechRate": 0.95,
+        "question": "Nghe câu hỏi và chọn câu trả lời phù hợp nhất:",
+        "options": [
+          "No, the report was long.",
+          "Ms. Minh from the accounting team.",
+          "Every Friday afternoon."
+        ],
+        "correctIndex": 1,
+        "explanation": "Câu hỏi 'Who' (Ai) → chọn tên người 'Ms. Minh'. Đáp án A sai vì trả lời No cho câu Wh-, C trả lời cho 'When'."
+      },
+      {
+        "id": "se1-q4",
+        "section": "listening",
+        "partLabel": "Part 2",
+        "audioScript": "Where is the nearest subway station?",
+        "speechRate": 0.95,
+        "question": "Nghe câu hỏi và chọn câu trả lời phù hợp nhất:",
+        "options": [
+          "At ten o'clock tonight.",
+          "Right across from the bank.",
+          "Yes, I take the bus."
+        ],
+        "correctIndex": 1,
+        "explanation": "Câu hỏi 'Where' (Ở đâu) → chọn vị trí 'Right across from the bank' (ngay đối diện ngân hàng)."
+      },
+      {
+        "id": "se1-q5",
+        "section": "listening",
+        "partLabel": "Part 2",
+        "audioScript": "Did you send the invoice to the client?",
+        "speechRate": 0.95,
+        "question": "Nghe câu hỏi và chọn câu trả lời phù hợp nhất:",
+        "options": [
+          "Yes, I sent it this morning.",
+          "At the main entrance.",
+          "About two hundred dollars."
+        ],
+        "correctIndex": 0,
+        "explanation": "Câu hỏi Yes/No 'Did you...?' → chọn câu bắt đầu bằng 'Yes, I sent it this morning' (đã gửi sáng nay)."
+      },
+      {
+        "id": "se1-q6",
+        "section": "reading",
+        "partLabel": "Part 5",
+        "question": "Mr. Nam is a very _______ engineer in our department.",
+        "options": ["care", "careful", "carefully", "caringly"],
+        "correctIndex": 1,
+        "explanation": "Sau 'a very' và trước danh từ 'engineer' cần một Tính từ → chọn 'careful'."
+      },
+      {
+        "id": "se1-q7",
+        "section": "reading",
+        "partLabel": "Part 5",
+        "question": "Please submit your travel form _______ Friday afternoon.",
+        "options": ["at", "in", "by", "to"],
+        "correctIndex": 2,
+        "explanation": "Ngữ cảnh hạn chót nộp giấy tờ ('trước/chậm nhất là chiều thứ Sáu') dùng giới từ 'by'."
+      },
+      {
+        "id": "se1-q8",
+        "section": "reading",
+        "partLabel": "Part 5",
+        "question": "We _______ the new training center yesterday morning.",
+        "options": ["visit", "visits", "visited", "will visit"],
+        "correctIndex": 2,
+        "explanation": "Dấu hiệu 'yesterday morning' (sáng hôm qua) → chia thì Quá khứ đơn 'visited'."
+      },
+      {
+        "id": "se1-q9",
+        "section": "reading",
+        "partLabel": "Part 5",
+        "question": "The manager asked _______ to check the monthly budget.",
+        "options": ["I", "me", "my", "mine"],
+        "correctIndex": 1,
+        "explanation": "Đứng ngay sau động từ 'asked' cần đại từ làm tân ngữ → chọn 'me'."
+      },
+      {
+        "id": "se1-q10",
+        "section": "reading",
+        "partLabel": "Part 5",
+        "question": "All employees must _______ their ID badges inside the building.",
+        "options": ["wear", "wearing", "wore", "worn"],
+        "correctIndex": 0,
+        "explanation": "Sau động từ khuyết thiếu 'must' luôn dùng động từ nguyên mẫu không chia → 'wear'."
+      },
+      {
+        "id": "se1-q11",
+        "section": "reading",
+        "partLabel": "Part 5",
+        "question": "The flight was delayed _______ the heavy rain.",
+        "options": ["because", "because of", "although", "but"],
+        "correctIndex": 1,
+        "explanation": "Sau chỗ trống là cụm danh từ 'the heavy rain' (không có động từ) → chọn 'because of'. Nếu dùng 'because' thì phải có mệnh đề S+V."
+      },
+      {
+        "id": "se1-q12",
+        "section": "reading",
+        "partLabel": "Part 5",
+        "question": "She explained the safety rules very _______ so everyone understood.",
+        "options": ["clear", "clearly", "clarity", "clearing"],
+        "correctIndex": 1,
+        "explanation": "Cần Trạng từ để bổ nghĩa cho động từ 'explained' (giải thích thế nào? một cách rõ ràng) → 'clearly'."
+      }
+    ]
+  },
+  {
+    "stageId": "stage-2",
+    "title": "Thi thử cuối Chặng 2 — Đo điểm mốc 550 TOEIC",
+    "subtitle": "5 câu Nghe (Part 2 gián tiếp & Part 3) + 7 câu Đọc (Part 5-6 Collocation & Cấu trúc)",
+    "durationMinutes": 15,
+    "scoring": {
+      "type": "toeic",
+      "floorScore": 310,
+      "ceilScore": 585,
+      "passScore": 520,
+      "targetScore": 550
+    },
+    "questions": [
+      {
+        "id": "se2-q1",
+        "section": "listening",
+        "partLabel": "Part 2",
+        "audioScript": "Do you know if the printer on the third floor has been fixed?",
+        "speechRate": 1.0,
+        "question": "Chọn câu trả lời phù hợp (lưu ý bẫy trả lời gián tiếp):",
+        "options": [
+          "I haven't been up there since yesterday.",
+          "It prints thirty pages per minute.",
+          "Yes, please fix it tomorrow."
+        ],
+        "correctIndex": 0,
+        "explanation": "Câu trả lời gián tiếp cực hay gặp trong Part 2: 'Tôi chưa lên tầng đó từ hôm qua' (ngụ ý không biết). B lặp từ 'print', C lặp từ 'fix'."
+      },
+      {
+        "id": "se2-q2",
+        "section": "listening",
+        "partLabel": "Part 2",
+        "audioScript": "Why don't we reschedule the client dinner to Thursday?",
+        "speechRate": 1.0,
+        "question": "Chọn câu trả lời tự nhiên nhất:",
+        "options": [
+          "Because the restaurant closed early.",
+          "Let me check my calendar first.",
+          "Yes, I had dinner at home."
+        ],
+        "correctIndex": 1,
+        "explanation": "'Why don't we...?' là lời đề nghị ('Hay là chúng ta...?'), không phải hỏi lý do. Đáp án đúng là 'Để tôi kiểm tra lịch trước đã'."
+      },
+      {
+        "id": "se2-q3",
+        "section": "listening",
+        "partLabel": "Part 3",
+        "audioScript": "Woman: Hi Mark, did the shipping company deliver the circuit boards yet? Man: They just called and said the truck is stuck in traffic. It will arrive around four thirty instead of two.",
+        "speechRate": 1.0,
+        "question": "Why will the delivery be late?",
+        "options": [
+          "The order was canceled.",
+          "The driver is delayed by traffic.",
+          "The wrong address was printed.",
+          "The office closed at two o'clock."
+        ],
+        "correctIndex": 1,
+        "explanation": "Người đàn ông nói 'the truck is stuck in traffic' (xe tải bị kẹt xe) → tương ứng 'delayed by traffic'."
+      },
+      {
+        "id": "se2-q4",
+        "section": "listening",
+        "partLabel": "Part 3",
+        "audioScript": "Man: Excuse me, where can I pick up my visitor pass? Woman: Just sign in at the front desk next to the elevator, and security will print one for you right away.",
+        "speechRate": 1.0,
+        "question": "What is the man instructed to do?",
+        "options": [
+          "Wait inside the elevator.",
+          "Call the manager's office.",
+          "Register at the reception desk.",
+          "Bring a photo next week."
+        ],
+        "correctIndex": 2,
+        "explanation": "'sign in at the front desk' được diễn đạt lại thành 'Register at the reception desk' (đăng ký tại quầy lễ tân)."
+      },
+      {
+        "id": "se2-q5",
+        "section": "listening",
+        "partLabel": "Part 4",
+        "audioScript": "Attention all staff. The parking garage will be closed this Saturday for repainting. Please use the public lot behind the library and keep your receipt for reimbursement.",
+        "speechRate": 1.0,
+        "question": "What should employees save?",
+        "options": [
+          "Their parking receipt.",
+          "Their old key card.",
+          "A map to the library.",
+          "A copy of the notice."
+        ],
+        "correctIndex": 0,
+        "explanation": "Thông báo nói 'keep your receipt for reimbursement' (giữ biên lai để được hoàn tiền)."
+      },
+      {
+        "id": "se2-q6",
+        "section": "reading",
+        "partLabel": "Part 5",
+        "question": "The annual technology conference will be _______ at the Grand Hotel next month.",
+        "options": ["hold", "holding", "held", "holder"],
+        "correctIndex": 2,
+        "explanation": "Cấu trúc bị động tương lai 'will be + V3/ed' (hội nghị sẽ được tổ chức) → 'held'."
+      },
+      {
+        "id": "se2-q7",
+        "section": "reading",
+        "partLabel": "Part 5",
+        "question": "Applicants _______ have at least two years of experience will be prioritized.",
+        "options": ["who", "which", "whose", "where"],
+        "correctIndex": 0,
+        "explanation": "Danh từ đứng trước là chỉ người ('Applicants' - ứng viên) và sau chỗ trống là động từ 'have' → dùng đại từ quan hệ 'who'."
+      },
+      {
+        "id": "se2-q8",
+        "section": "reading",
+        "partLabel": "Part 5",
+        "question": "We are looking _______ to meeting your engineering team next Tuesday.",
+        "options": ["up", "for", "forward", "after"],
+        "correctIndex": 2,
+        "explanation": "Cụm collocation kinh điển TOEIC: 'look forward to + V-ing' (mong đợi điều gì)."
+      },
+      {
+        "id": "se2-q9",
+        "section": "reading",
+        "partLabel": "Part 5",
+        "question": "This updated software is significantly _______ than the previous version.",
+        "options": ["fast", "faster", "fastest", "fastly"],
+        "correctIndex": 1,
+        "explanation": "Có từ 'than' (hơn) và trạng từ nhấn mạnh 'significantly' → dùng so sánh hơn 'faster'."
+      },
+      {
+        "id": "se2-q10",
+        "section": "reading",
+        "partLabel": "Part 5",
+        "question": "The company decided to _______ the contract with its current supplier for another year.",
+        "options": ["renew", "repair", "remind", "resign"],
+        "correctIndex": 0,
+        "explanation": "Collocation chuẩn công sở: 'renew a contract' (gia hạn hợp đồng)."
+      },
+      {
+        "id": "se2-q11",
+        "section": "reading",
+        "partLabel": "Part 6",
+        "passage": "Dear Team,\nOur office will undergo network maintenance this Friday from 6:00 p.m. to 8:00 p.m. During this time, Wi-Fi access will be unavailable. _______, please save all cloud documents before leaving.",
+        "question": "Chọn từ nối phù hợp nhất để điền vào chỗ trống:",
+        "options": ["However", "Therefore", "Although", "Because"],
+        "correctIndex": 1,
+        "explanation": "Câu trước nêu hệ quả ('sẽ không có Wi-Fi'), câu sau là hành động nên làm ('hãy lưu tài liệu trước khi về') → dùng 'Therefore' (Vì vậy)."
+      },
+      {
+        "id": "se2-q12",
+        "section": "reading",
+        "partLabel": "Part 5",
+        "question": "Each of the lab computers _______ regularly inspected by the IT department.",
+        "options": ["are", "were", "is", "be"],
+        "correctIndex": 2,
+        "explanation": "Chủ ngữ 'Each of + danh từ số nhiều' luôn đi với động từ SỐ ÍT → chọn 'is'."
+      }
+    ]
+  },
+  {
+    "stageId": "stage-3",
+    "title": "Thi thử cuối Chặng 3 — Đo điểm mốc 700 TOEIC",
+    "subtitle": "5 câu Nghe (Paraphrase Part 3-4) + 7 câu Đọc (Part 5-6-7 & Suy luận)",
+    "durationMinutes": 15,
+    "scoring": {
+      "type": "toeic",
+      "floorScore": 470,
+      "ceilScore": 735,
+      "passScore": 670,
+      "targetScore": 700
+    },
+    "questions": [
+      {
+        "id": "se3-q1",
+        "section": "listening",
+        "partLabel": "Part 3",
+        "audioScript": "Woman: Have you reviewed the quarterly budget proposal yet? Man: Yes, I looked over the financial plan this morning, and I think we need to cut marketing expenses by ten percent before submitting it to the board.",
+        "speechRate": 1.0,
+        "question": "What does the man suggest doing?",
+        "options": [
+          "Hiring more marketing staff.",
+          "Reducing a department's spending.",
+          "Canceling the board meeting.",
+          "Submitting the proposal immediately."
+        ],
+        "correctIndex": 1,
+        "explanation": "Paraphrase quan trọng: 'cut marketing expenses' ↔ 'Reducing a department's spending' (giảm chi tiêu của một bộ phận)."
+      },
+      {
+        "id": "se3-q2",
+        "section": "listening",
+        "partLabel": "Part 3",
+        "audioScript": "Man: I'm worried our keynote speaker won't make it on time because of the storm. Woman: Actually, she just emailed to say she'll give her presentation online via video conference instead.",
+        "speechRate": 1.0,
+        "question": "How will the keynote speaker participate?",
+        "options": [
+          "By arriving two hours later.",
+          "By sending a printed booklet.",
+          "By presenting remotely.",
+          "By asking a coworker to replace her."
+        ],
+        "correctIndex": 2,
+        "explanation": "Paraphrase: 'give her presentation online via video conference' ↔ 'presenting remotely' (thuyết trình từ xa)."
+      },
+      {
+        "id": "se3-q3",
+        "section": "listening",
+        "partLabel": "Part 4",
+        "audioScript": "Good morning everyone. Due to strong customer demand, we are extending our store hours on weekdays until nine p.m. starting May first. Please update your shift preferences in the HR portal before Friday.",
+        "speechRate": 1.0,
+        "question": "Why are store hours changing?",
+        "options": [
+          "To prepare for a holiday renovation.",
+          "Because more customers are shopping there.",
+          "To match a nearby competitor.",
+          "Because of a new city regulation."
+        ],
+        "correctIndex": 1,
+        "explanation": "Paraphrase: 'Due to strong customer demand' ↔ 'Because more customers are shopping there'."
+      },
+      {
+        "id": "se3-q4",
+        "section": "listening",
+        "partLabel": "Part 4",
+        "audioScript": "Hello, this is David from Apex Electronics. We received your purchase order for forty sensors, but currently we only have twenty-five in stock. The remaining units can ship next Wednesday at no extra delivery charge.",
+        "speechRate": 1.0,
+        "question": "What problem does David mention?",
+        "options": [
+          "The price has increased recently.",
+          "The order contains a wrong model.",
+          "There is a temporary inventory shortage.",
+          "The delivery fee was not paid."
+        ],
+        "correctIndex": 2,
+        "explanation": "'only have twenty-five in stock' (chỉ còn 25 trong kho so với đơn đặt 40) ↔ 'temporary inventory shortage' (thiếu hụt tồn kho tạm thời)."
+      },
+      {
+        "id": "se3-q5",
+        "section": "listening",
+        "partLabel": "Part 2",
+        "audioScript": "Didn't we agree to postpone the product launch until June?",
+        "speechRate": 1.0,
+        "question": "Chọn phản hồi phù hợp nhất:",
+        "options": [
+          "No, we decided to push it back to July.",
+          "At the downtown showroom.",
+          "It's a very popular product."
+        ],
+        "correctIndex": 0,
+        "explanation": "'postpone... until June' được phản hồi tự nhiên bằng Paraphrase 'push it back to July' (lùi sang tháng 7)."
+      },
+      {
+        "id": "se3-q6",
+        "section": "reading",
+        "partLabel": "Part 5",
+        "question": "_______ the tight deadline, the firmware team completed all reliability tests ahead of schedule.",
+        "options": ["Although", "Despite", "Unless", "While"],
+        "correctIndex": 1,
+        "explanation": "Phía sau là cụm danh từ 'the tight deadline' (không phải mệnh đề) → dùng giới từ nhượng bộ 'Despite' (Mặc dù)."
+      },
+      {
+        "id": "se3-q7",
+        "section": "reading",
+        "partLabel": "Part 5",
+        "question": "Customers who return defective items within thirty days are _______ for a full refund.",
+        "options": ["eligible", "durable", "reliable", "accessible"],
+        "correctIndex": 0,
+        "explanation": "Collocation ăn điểm 700+: 'be eligible for + N' (đủ điều kiện nhận hoàn tiền)."
+      },
+      {
+        "id": "se3-q8",
+        "section": "reading",
+        "partLabel": "Part 5",
+        "question": "The revised policy applies to all full-time staff _______ otherwise stated in their contract.",
+        "options": ["except", "unless", "without", "beyond"],
+        "correctIndex": 1,
+        "explanation": "Cụm cố định trong văn bản pháp lý/TOEIC: 'unless otherwise stated' (trừ khi có quy định khác)."
+      },
+      {
+        "id": "se3-q9",
+        "section": "reading",
+        "partLabel": "Part 6",
+        "passage": "To: All Tenants\nSubject: Elevator Inspection\nPlease note that Elevator B will be out of service on Tuesday from 9:00 a.m. to 12:00 p.m. for routine safety inspection. _______. We apologize for any inconvenience this may cause.",
+        "question": "Chọn câu phù hợp nhất để chèn vào đoạn văn:",
+        "options": [
+          "During this period, please use Elevator A or the stairwell.",
+          "The building was originally constructed twenty years ago.",
+          "Lunch will be served in the cafeteria at noon.",
+          "All monthly rent payments are due on the first."
+        ],
+        "correctIndex": 0,
+        "explanation": "Câu trước thông báo thang máy B ngưng hoạt động → câu chèn tự nhiên nhất phải là giải pháp thay thế ('hãy dùng thang máy A hoặc cầu thang bộ')."
+      },
+      {
+        "id": "se3-q10",
+        "section": "reading",
+        "partLabel": "Part 7",
+        "passage": "NOTICE — GreenTech Lab\nAll interns must attend the mandatory calibration workshop on March 14 at 2:00 p.m. Participants who cannot attend in person should notify Dr. Tran by March 11 to receive a link to the recorded session.",
+        "question": "What is implied about the workshop?",
+        "options": [
+          "It is only open to senior engineers.",
+          "A video version will be available for absent interns.",
+          "It will take place outside the company building.",
+          "It lasts more than three hours."
+        ],
+        "correctIndex": 1,
+        "explanation": "Trong bài ghi 'receive a link to the recorded session' ↔ 'A video version will be available for absent interns'."
+      },
+      {
+        "id": "se3-q11",
+        "section": "reading",
+        "partLabel": "Part 7",
+        "passage": "Email from: Anna (Sales)\nWe are pleased to confirm your discount of 15% on orders exceeding 100 units. However, please note that expedited shipping fees are excluded from this promotion.",
+        "question": "What does Anna indicate about the promotion?",
+        "options": [
+          "It applies to orders of any size.",
+          "It removes all transportation costs.",
+          "Fast delivery is not discounted.",
+          "It expires at the end of the week."
+        ],
+        "correctIndex": 2,
+        "explanation": "Paraphrase: 'expedited shipping fees are excluded' ↔ 'Fast delivery is not discounted' (phí giao nhanh không được giảm giá)."
+      },
+      {
+        "id": "se3-q12",
+        "section": "reading",
+        "partLabel": "Part 5",
+        "question": "In addition to lowering energy costs, the upgraded LED system _______ maintenance expenses.",
+        "options": ["minimal", "minimizes", "minimum", "minimally"],
+        "correctIndex": 1,
+        "explanation": "Chủ ngữ là 'the upgraded LED system' (số ít) và phía sau là tân ngữ 'maintenance expenses' → cần động từ chia số ít 'minimizes'."
+      }
+    ]
+  },
+  {
+    "stageId": "stage-4",
+    "title": "Thi thử cuối Chặng 4 — Đo điểm mốc 800+ TOEIC",
+    "subtitle": "5 câu Nghe (Suy luận Part 3-4) + 7 câu Đọc (Ngữ pháp phân loại & Part 7)",
+    "durationMinutes": 15,
+    "scoring": {
+      "type": "toeic",
+      "floorScore": 590,
+      "ceilScore": 860,
+      "passScore": 760,
+      "targetScore": 800
+    },
+    "questions": [
+      {
+        "id": "se4-q1",
+        "section": "listening",
+        "partLabel": "Part 3",
+        "audioScript": "Woman: Tom, the prototype failed the temperature test again at eighty degrees. Man: Not again! Didn't we switch to the industrial-grade regulator last week? Woman: We did, but the supplier accidentally mixed in an older batch. I've already checked the serial numbers.",
+        "speechRate": 1.05,
+        "question": "What does the man mean when he says, 'Not again!'?",
+        "options": [
+          "He is asking the woman to repeat a number.",
+          "He is frustrated by a recurring problem.",
+          "He wants to cancel the supplier meeting.",
+          "He agrees to postpone the launch date."
+        ],
+        "correctIndex": 1,
+        "explanation": "Câu hỏi ngụ ý người nói: 'Not again!' thể hiện sự thất vọng/bực bội vì lỗi cũ lặp lại ('frustrated by a recurring problem')."
+      },
+      {
+        "id": "se4-q2",
+        "section": "listening",
+        "partLabel": "Part 3",
+        "audioScript": "Man: I'm surprised the client rejected our maintenance contract quote. Woman: Well, our rival lowered their annual fee by twelve percent right after we sent our proposal. Maybe we can offer free quarterly inspections instead of cutting our price.",
+        "speechRate": 1.05,
+        "question": "What strategy does the woman propose?",
+        "options": [
+          "Matching the competitor's lower fee.",
+          "Adding complimentary service visits.",
+          "Ending the relationship with the client.",
+          "Extending the contract to five years."
+        ],
+        "correctIndex": 1,
+        "explanation": "Paraphrase mức 800+: 'offer free quarterly inspections' ↔ 'Adding complimentary service visits' (tặng kèm lịch kiểm tra định kỳ miễn phí)."
+      },
+      {
+        "id": "se4-q3",
+        "section": "listening",
+        "partLabel": "Part 4",
+        "audioScript": "Thanks for calling Orion Logistics. Our standard processing time is two business days. Please note that customs clearance delays are beyond our control, although our automated portal updates shipment status every six hours.",
+        "speechRate": 1.05,
+        "question": "What limitation does the speaker mention?",
+        "options": [
+          "The website is updated only once a week.",
+          "Processing takes at least ten business days.",
+          "External border procedures may cause unpredictable delays.",
+          "Tracking numbers are unavailable for small parcels."
+        ],
+        "correctIndex": 2,
+        "explanation": "'customs clearance delays are beyond our control' ↔ 'External border procedures may cause unpredictable delays'."
+      },
+      {
+        "id": "se4-q4",
+        "section": "listening",
+        "partLabel": "Part 4",
+        "audioScript": "Before wrapping up today's briefing, I want to commend Elena for resolving the server outage in under twenty minutes. Without her quick diagnostics, our e-commerce site would have missed peak morning traffic.",
+        "speechRate": 1.05,
+        "question": "What can be inferred about Elena?",
+        "options": [
+          "She prevented significant lost business.",
+          "She is resigning at the end of the month.",
+          "She designed the company's new mobile app.",
+          "She scheduled a meeting for tomorrow morning."
+        ],
+        "correctIndex": 0,
+        "explanation": "Suy luận từ 'Without her quick diagnostics, our site would have missed peak morning traffic' → cô ấy đã giúp tránh tổn thất doanh thu đáng kể."
+      },
+      {
+        "id": "se4-q5",
+        "section": "listening",
+        "partLabel": "Part 2",
+        "audioScript": "Should I attach the spreadsheet directly or share a link to the folder?",
+        "speechRate": 1.05,
+        "question": "Chọn phản hồi chính xác và tự nhiên nhất:",
+        "options": [
+          "A link is safer since the file keeps changing.",
+          "Yes, I attached it yesterday.",
+          "In the bottom drawer."
+        ],
+        "correctIndex": 0,
+        "explanation": "Câu hỏi lựa chọn (or) không trả lời Yes/No. Đáp án A chọn phương án 2 kèm lý do rất thuyết phục."
+      },
+      {
+        "id": "se4-q6",
+        "section": "reading",
+        "partLabel": "Part 5",
+        "question": "The manuals _______ on the reception shelf yesterday contain the updated safety guidelines.",
+        "options": ["place", "placing", "placed", "to place"],
+        "correctIndex": 2,
+        "explanation": "Rút gọn mệnh đề quan hệ dạng bị động: 'which were placed' → rút gọn còn 'placed' (những cuốn sổ tay được đặt trên kệ)."
+      },
+      {
+        "id": "se4-q7",
+        "section": "reading",
+        "partLabel": "Part 5",
+        "question": "_______ you encounter any compatibility issues during installation, contact our technical support desk immediately.",
+        "options": ["Should", "Had", "Were", "Unless"],
+        "correctIndex": 0,
+        "explanation": "Đảo ngữ câu điều kiện loại 1: 'Should + S + V nguyên mẫu' = 'If + S + should + V' (Nếu bạn gặp vấn đề tương thích...)."
+      },
+      {
+        "id": "se4-q8",
+        "section": "reading",
+        "partLabel": "Part 5",
+        "question": "The director strongly recommended that every division _______ its cybersecurity protocol before Q4.",
+        "options": ["reviews", "review", "reviewed", "reviewing"],
+        "correctIndex": 1,
+        "explanation": "Thức giả định sau 'recommend that + S + V nguyên mẫu' (không chia s dù chủ ngữ 'every division' là số ít) → 'review'."
+      },
+      {
+        "id": "se4-q9",
+        "section": "reading",
+        "partLabel": "Part 5",
+        "question": "Negotiations proceeded smoothly, _______ both parties agreed to share patent licensing revenues equally.",
+        "options": ["as a result", "whereby", "however", "despite"],
+        "correctIndex": 1,
+        "explanation": "'whereby' (theo đó / qua đó) nối hai mệnh đề để chỉ cơ chế/kết quả cụ thể trong thỏa thuận kinh doanh."
+      },
+      {
+        "id": "se4-q10",
+        "section": "reading",
+        "partLabel": "Part 7",
+        "passage": "[Memo] Phase 1 of the factory upgrade (Assembly Lines A & B) finished on August 10, two days behind schedule. Phase 2 (Testing Automation) will run from August 15 to September 5.\n[Email from Vendor] Due to port congestion, the optical sensors needed for Phase 2 will arrive on August 18 instead of August 13.",
+        "question": "What will most likely happen to Phase 2?",
+        "options": [
+          "It will finish before Phase 1 starts.",
+          "Its start date will likely be delayed by a few days.",
+          "It will no longer require optical sensors.",
+          "It will be moved to Assembly Line A."
+        ],
+        "correctIndex": 1,
+        "explanation": "Đối chiếu 2 đoạn: Phase 2 dự kiến bắt đầu 15/8, nhưng cảm biến quang cần cho Phase 2 tận 18/8 mới tới → ngày bắt đầu nhiều khả năng bị lùi vài ngày."
+      },
+      {
+        "id": "se4-q11",
+        "section": "reading",
+        "partLabel": "Part 7",
+        "passage": "According to the revised warranty terms, accidental water damage is covered only for customers who purchased the Platinum Protection Plan within 14 days of device registration.",
+        "question": "Who qualifies for water damage coverage?",
+        "options": [
+          "Anyone owning the device for less than a year.",
+          "Buyers who selected a specific plan shortly after registering.",
+          "Customers who send their device directly to the factory.",
+          "All corporate accounts with ten or more devices."
+        ],
+        "correctIndex": 1,
+        "explanation": "Paraphrase: 'purchased the Platinum Protection Plan within 14 days of device registration' ↔ 'selected a specific plan shortly after registering'."
+      },
+      {
+        "id": "se4-q12",
+        "section": "reading",
+        "partLabel": "Part 5",
+        "question": "Rather than issuing a hasty recall, the engineering team conducted a _______ audit of all affected units.",
+        "options": ["thorough", "casual", "vacant", "redundant"],
+        "correctIndex": 0,
+        "explanation": "Đối lập với 'hasty' (vội vàng) → 'thorough audit' (đợt kiểm tra kỹ lưỡng, toàn diện)."
+      }
+    ]
+  },
+  {
+    "stageId": "stage-5",
+    "title": "Thi thử cuối Chặng 5 — Năng lực Tiếng Anh Kỹ sư ĐTVT 2028",
+    "subtitle": "4 câu Nghe (Debug mạch, Viễn thông, Phỏng vấn) + 8 câu Đọc (Datasheet, Email & Đồ án)",
+    "durationMinutes": 15,
+    "scoring": {
+      "type": "career",
+      "passScore": 75,
+      "targetScore": 100
+    },
+    "questions": [
+      {
+        "id": "se5-q1",
+        "section": "listening",
+        "partLabel": "Debug PCB",
+        "audioScript": "We checked the I2C bus with the oscilloscope, and the SDA line stays stuck low. I suspect the pull-up resistors are missing or the slave sensor is holding the line.",
+        "speechRate": 1.0,
+        "question": "What issue did the engineer observe on the oscilloscope?",
+        "options": [
+          "The power supply voltage is twice as high as expected.",
+          "The I2C data line fails to return high.",
+          "The UART baud rate is set incorrectly.",
+          "The antenna return loss is too low."
+        ],
+        "correctIndex": 1,
+        "explanation": "'SDA line stays stuck low' nghĩa là đường dữ liệu I2C bị kẹt ở mức thấp (không kéo lên mức cao được do thiếu điện trở kéo lên hoặc IC slave giữ bus)."
+      },
+      {
+        "id": "se5-q2",
+        "section": "listening",
+        "partLabel": "Telecom",
+        "audioScript": "During field testing, signal attenuation increased by 6 dB over the new fiber link. Let's inspect the connectors for dust and verify the splice loss before replacing the transceiver.",
+        "speechRate": 1.0,
+        "question": "What should the team check first?",
+        "options": [
+          "Immediately buy a new transceiver.",
+          "Clean/inspect fiber connectors and splice points.",
+          "Rewrite the microcontroller firmware.",
+          "Decrease the baud rate to 9600."
+        ],
+        "correctIndex": 1,
+        "explanation": "Kỹ sư đề xuất kiểm tra đầu nối (connectors) xem có bụi bẩn và đo suy hao mối hàn (splice loss) TRƯỚC KHI thay bộ thu phát (transceiver)."
+      },
+      {
+        "id": "se5-q3",
+        "section": "listening",
+        "partLabel": "UART Setup",
+        "audioScript": "The terminal is showing garbled characters from the ESP32 board. Please double-check that your serial monitor matches the firmware configuration of 115200 baud, eight data bits, no parity, and one stop bit.",
+        "speechRate": 1.0,
+        "question": "Why are garbled characters appearing?",
+        "options": [
+          "The LED polarity is reversed.",
+          "The serial monitor settings may not match 115200 8N1.",
+          "The Wi-Fi password is too short.",
+          "The battery is fully charged."
+        ],
+        "correctIndex": 1,
+        "explanation": "Ký tự rác (garbled characters) trên UART thường do lệch tốc độ baud hoặc khung truyền (115200 8N1)."
+      },
+      {
+        "id": "se5-q4",
+        "section": "listening",
+        "partLabel": "Phỏng vấn đồ án",
+        "audioScript": "In your graduation project, how did you reduce power consumption for the wireless sensor node so it could run for several months on a single battery?",
+        "speechRate": 1.0,
+        "question": "Chọn câu trả lời phỏng vấn chuyên nghiệp & đúng kỹ thuật nhất:",
+        "options": [
+          "I bought a bigger desk for testing.",
+          "We put the MCU into deep sleep mode between transmissions and disabled unused peripherals.",
+          "We kept Wi-Fi constantly connected at full transmit power.",
+          "I didn't measure the current consumption."
+        ],
+        "correctIndex": 1,
+        "explanation": "Trả lời chuẩn kỹ sư nhúng: đưa vi điều khiển vào chế độ ngủ sâu (deep sleep) giữa các lần gửi gói tin và tắt ngoại vi không dùng."
+      },
+      {
+        "id": "se5-q5",
+        "section": "reading",
+        "partLabel": "Datasheet",
+        "passage": "IC-RF2401 Datasheet Excerpt:\n- Absolute Maximum Ratings: Supply Voltage VDD = -0.3 V to +3.6 V (Stress beyond this may cause permanent damage)\n- Recommended Operating Conditions: VDD = 1.9 V to 3.3 V (Typical: 3.0 V)\n- Note: Pins are NOT 5V tolerant.",
+        "question": "What happens if you connect this IC directly to a 5V Arduino logic pin?",
+        "options": [
+          "It runs faster with higher range.",
+          "It automatically regulates down to 3.0 V.",
+          "It can be permanently damaged.",
+          "It enters deep sleep mode safely."
+        ],
+        "correctIndex": 2,
+        "explanation": "Max VDD là +3.6V và ghi rõ 'Pins are NOT 5V tolerant' → nối trực tiếp mức 5V sẽ gây hỏng vĩnh viễn (permanent damage)."
+      },
+      {
+        "id": "se5-q6",
+        "section": "reading",
+        "partLabel": "Datasheet",
+        "passage": "Voltage Regulator LDO-330:\n- Output Current (Iout): Max 500 mA\n- Dropout Voltage: 250 mV (Typ) at 500 mA\n- Quiescent Current (Iq): 45 µA (Typ)",
+        "question": "To maintain a stable 3.3 V output at 500 mA load, what minimum input voltage is typically required?",
+        "options": ["3.05 V", "3.30 V", "3.55 V", "5.50 V"],
+        "correctIndex": 2,
+        "explanation": "Vin tối thiểu = Vout + Vdropout = 3.30 V + 0.25 V = 3.55 V."
+      },
+      {
+        "id": "se5-q7",
+        "section": "reading",
+        "partLabel": "Datasheet",
+        "passage": "Pin Description:\n- /RESET (Pin 4, Active-Low): Pull this pin low for at least 10 ms to reset the module.\n- NC (Pin 7): No internal connection; leave floating.",
+        "question": "How should Pin 4 (/RESET) be kept during normal operation?",
+        "options": [
+          "Connected directly to ground (LOW).",
+          "Pulled HIGH to VDD.",
+          "Shorted to Pin 7 (NC).",
+          "Left unconnected near an antenna."
+        ],
+        "correctIndex": 1,
+        "explanation": "Chân Active-Low kích hoạt khi kéo xuống mức thấp (LOW), do đó khi chạy bình thường phải kéo lên mức cao (HIGH)."
+      },
+      {
+        "id": "se5-q8",
+        "section": "reading",
+        "partLabel": "RF & Telecom",
+        "passage": "Antenna Specification:\n- Operating Frequency: 2.4 – 2.5 GHz\n- Peak Gain: 3.5 dBi\n- VSWR: < 1.8 across band\n- Characteristic Impedance: 50 Ω",
+        "question": "To prevent signal reflection on the PCB feed line, what trace impedance should the designer target?",
+        "options": ["5 Ω", "50 Ω", "3.5 dBi", "2.4 Ω"],
+        "correctIndex": 1,
+        "explanation": "Phối hợp trở kháng (impedance matching) yêu cầu đường mạch RF khớp với trở kháng đặc tính 50 Ω của ăng-ten."
+      },
+      {
+        "id": "se5-q9",
+        "section": "reading",
+        "partLabel": "Email kỹ thuật",
+        "question": "Chọn câu mở đầu Email gửi kỹ sư hãng (FAE) chuyên nghiệp và rõ ràng nhất:",
+        "options": [
+          "Hey bro, your chip is broken, tell me why asap.",
+          "I am integrating your STM32 module into a battery-powered prototype and observed unexpected reset spikes on VDD; could you review the attached schematic?",
+          "Please send me all documents about electronics.",
+          "My board does not work. Fix it please."
+        ],
+        "correctIndex": 1,
+        "explanation": "Email kỹ thuật tốt luôn nêu rõ bối cảnh hệ thống, hiện tượng quan sát được và đính kèm dữ liệu (schematic/log)."
+      },
+      {
+        "id": "se5-q10",
+        "section": "reading",
+        "partLabel": "CV Kỹ sư",
+        "question": "Chọn câu mô tả đồ án trên CV Kỹ sư ĐTVT ấn tượng nhất:",
+        "options": [
+          "Did a small IoT project with friends in class.",
+          "Designed and tested a 4-layer ESP32 sensor PCB with MQTT telemetry, reducing standby current by 62%.",
+          "I know how to solder wires and watch YouTube.",
+          "Tried to make a wireless circuit last semester."
+        ],
+        "correctIndex": 1,
+        "explanation": "Dùng động từ hành động mạnh ('Designed and tested'), công nghệ cụ thể (4-layer PCB, ESP32, MQTT) và con số đo được (giảm 62% dòng chờ)."
+      },
+      {
+        "id": "se5-q11",
+        "section": "reading",
+        "partLabel": "Bug Report",
+        "passage": "Issue #42 — Firmware v1.2.0\nSteps to reproduce: Disconnect Ethernet cable for 30s and reconnect.\nExpected: DHCP client re-acquires IP within 5s.\nActual: Device remains offline until manual reboot.",
+        "question": "What does this bug report indicate?",
+        "options": [
+          "The Ethernet port is physically missing.",
+          "Automatic network recovery fails after a temporary outage.",
+          "DHCP assigns an IP address in less than 1 second.",
+          "The manual reboot button is broken."
+        ],
+        "correctIndex": 1,
+        "explanation": "Thiết bị không tự xin lại IP sau khi cắm lại dây mạng mà phải khởi động lại thủ công → lỗi khôi phục mạng tự động."
+      },
+      {
+        "id": "se5-q12",
+        "section": "reading",
+        "partLabel": "Phỏng vấn đồ án",
+        "question": "When a reviewer asks about the biggest limitation of your prototype, what is the strongest response?",
+        "options": [
+          "There are zero limitations; it is completely perfect.",
+          "Currently, PCB size and outdoor enclosure waterproofing still need improvement, which I plan to address in Revision 2.",
+          "I only had one weekend, so I copied the circuit.",
+          "The reviewer must have misunderstood the diagram."
+        ],
+        "correctIndex": 1,
+        "explanation": "Trả lời thẳng thắn hạn chế kỹ thuật kèm hướng cải tiến cụ thể (Revision 2) luôn được đánh giá cao khi bảo vệ đồ án và phỏng vấn."
+      }
+    ]
+  }
+]

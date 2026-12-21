@@ -9,7 +9,11 @@
     "example": "We have a short meeting at 9 a.m.",
     "exampleVi": "Chúng tôi có một cuộc họp ngắn lúc 9 giờ sáng.",
     "audioUrl": "./audio/vocab/v01-word.mp3",
-    "exampleAudioUrl": "./audio/vocab/v01-example.mp3"
+    "exampleAudioUrl": "./audio/vocab/v01-example.mp3",
+    "collocation": "hold / attend a meeting",
+    "paraphrase": "conference / gathering",
+    "stage": "stage-1",
+    "tag": "toeic"
   },
   {
     "id": "v02",
@@ -33,7 +37,11 @@
     "example": "Please check your work schedule today.",
     "exampleVi": "Vui lòng kiểm tra lịch làm việc của bạn hôm nay.",
     "audioUrl": "./audio/vocab/v03-word.mp3",
-    "exampleAudioUrl": "./audio/vocab/v03-example.mp3"
+    "exampleAudioUrl": "./audio/vocab/v03-example.mp3",
+    "collocation": "ahead of / behind schedule",
+    "paraphrase": "timetable / itinerary",
+    "stage": "stage-1",
+    "tag": "toeic"
   },
   {
     "id": "v04",
@@ -57,7 +65,11 @@
     "example": "The sales report is on the desk.",
     "exampleVi": "Bản báo cáo bán hàng đang ở trên bàn.",
     "audioUrl": "./audio/vocab/v05-word.mp3",
-    "exampleAudioUrl": "./audio/vocab/v05-example.mp3"
+    "exampleAudioUrl": "./audio/vocab/v05-example.mp3",
+    "collocation": "submit / file a report",
+    "paraphrase": "summary / document",
+    "stage": "stage-1",
+    "tag": "toeic"
   },
   {
     "id": "v06",
@@ -153,7 +165,11 @@
     "example": "The deadline for this task is Monday.",
     "exampleVi": "Hạn chót cho nhiệm vụ này là thứ Hai.",
     "audioUrl": "./audio/vocab/v13-word.mp3",
-    "exampleAudioUrl": "./audio/vocab/v13-example.mp3"
+    "exampleAudioUrl": "./audio/vocab/v13-example.mp3",
+    "collocation": "meet / extend the deadline",
+    "paraphrase": "due date / time limit",
+    "stage": "stage-1",
+    "tag": "toeic"
   },
   {
     "id": "v14",
@@ -177,7 +193,11 @@
     "example": "Read the contract carefully before signing.",
     "exampleVi": "Hãy đọc kỹ hợp đồng trước khi ký.",
     "audioUrl": "./audio/vocab/v15-word.mp3",
-    "exampleAudioUrl": "./audio/vocab/v15-example.mp3"
+    "exampleAudioUrl": "./audio/vocab/v15-example.mp3",
+    "collocation": "renew / sign a contract",
+    "paraphrase": "agreement",
+    "stage": "stage-1",
+    "tag": "toeic"
   },
   {
     "id": "v16",
@@ -201,7 +221,11 @@
     "example": "We will email the invoice tomorrow.",
     "exampleVi": "Chúng tôi sẽ gửi hóa đơn qua email vào ngày mai.",
     "audioUrl": "./audio/vocab/v17-word.mp3",
-    "exampleAudioUrl": "./audio/vocab/v17-example.mp3"
+    "exampleAudioUrl": "./audio/vocab/v17-example.mp3",
+    "collocation": "issue / pay an invoice",
+    "paraphrase": "bill / statement",
+    "stage": "stage-1",
+    "tag": "toeic"
   },
   {
     "id": "v18",
@@ -249,7 +273,11 @@
     "example": "Please confirm your flight booking.",
     "exampleVi": "Vui lòng xác nhận vé máy bay bạn đã đặt.",
     "audioUrl": "./audio/vocab/v21-word.mp3",
-    "exampleAudioUrl": "./audio/vocab/v21-example.mp3"
+    "exampleAudioUrl": "./audio/vocab/v21-example.mp3",
+    "collocation": "confirm a reservation / order",
+    "paraphrase": "verify / approve",
+    "stage": "stage-1",
+    "tag": "toeic"
   },
   {
     "id": "v22",
@@ -261,7 +289,11 @@
     "example": "Submit your form at the front desk.",
     "exampleVi": "Hãy nộp mẫu đơn của bạn tại quầy lễ tân.",
     "audioUrl": "./audio/vocab/v22-word.mp3",
-    "exampleAudioUrl": "./audio/vocab/v22-example.mp3"
+    "exampleAudioUrl": "./audio/vocab/v22-example.mp3",
+    "collocation": "submit an application / form",
+    "paraphrase": "turn in / hand in",
+    "stage": "stage-1",
+    "tag": "toeic"
   },
   {
     "id": "v23",
@@ -321,7 +353,11 @@
     "example": "Are you available this afternoon?",
     "exampleVi": "Chiều nay bạn có rảnh không?",
     "audioUrl": "./audio/vocab/v27-word.mp3",
-    "exampleAudioUrl": "./audio/vocab/v27-example.mp3"
+    "exampleAudioUrl": "./audio/vocab/v27-example.mp3",
+    "collocation": "widely available / available on request",
+    "paraphrase": "in stock / accessible",
+    "stage": "stage-1",
+    "tag": "toeic"
   },
   {
     "id": "v28",
@@ -357,6 +393,148 @@
     "example": "Parking is free for all visitors.",
     "exampleVi": "Chỗ đỗ xe miễn phí cho tất cả khách tham quan.",
     "audioUrl": "./audio/vocab/v30-word.mp3",
-    "exampleAudioUrl": "./audio/vocab/v30-example.mp3"
+    "exampleAudioUrl": "./audio/vocab/v30-example.mp3",
+    "stage": "stage-1",
+    "tag": "toeic"
+  },
+  {
+    "id": "v31",
+    "week": 13,
+    "word": "postpone",
+    "ipa": "/pəʊstˈpəʊn/",
+    "pos": "v",
+    "meaning": "hoãn lại, lùi lịch",
+    "example": "They decided to postpone the launch until July.",
+    "exampleVi": "Họ quyết định hoãn ngày ra mắt sang tháng 7.",
+    "collocation": "postpone a meeting / deadline",
+    "paraphrase": "push back / put off / delay",
+    "stage": "stage-2",
+    "tag": "toeic"
+  },
+  {
+    "id": "v32",
+    "week": 14,
+    "word": "eligible",
+    "ipa": "/ˈel.ɪ.dʒə.bəl/",
+    "pos": "adj",
+    "meaning": "đủ điều kiện",
+    "example": "Full-time employees are eligible for health benefits.",
+    "exampleVi": "Nhân viên toàn thời gian đủ điều kiện nhận phúc lợi sức khỏe.",
+    "collocation": "be eligible for a refund / discount",
+    "paraphrase": "qualified / entitled",
+    "stage": "stage-2",
+    "tag": "toeic"
+  },
+  {
+    "id": "v33",
+    "week": 16,
+    "word": "reimburse",
+    "ipa": "/ˌriː.ɪmˈbɜːs/",
+    "pos": "v",
+    "meaning": "hoàn trả chi phí",
+    "example": "The company will reimburse all travel expenses.",
+    "exampleVi": "Công ty sẽ hoàn trả toàn bộ chi phí công tác.",
+    "collocation": "reimburse expenses / keep receipt for reimbursement",
+    "paraphrase": "pay back / refund",
+    "stage": "stage-2",
+    "tag": "toeic"
+  },
+  {
+    "id": "v34",
+    "week": 25,
+    "word": "mandatory",
+    "ipa": "/ˈmæn.də.tər.i/",
+    "pos": "adj",
+    "meaning": "bắt buộc",
+    "example": "Safety training is mandatory for all new interns.",
+    "exampleVi": "Khóa đào tạo an toàn là bắt buộc đối với mọi thực tập sinh mới.",
+    "collocation": "mandatory attendance / mandatory inspection",
+    "paraphrase": "required / compulsory",
+    "stage": "stage-3",
+    "tag": "toeic"
+  },
+  {
+    "id": "v35",
+    "week": 26,
+    "word": "expedite",
+    "ipa": "/ˈek.spə.daɪt/",
+    "pos": "v",
+    "meaning": "đẩy nhanh tiến độ",
+    "example": "Please expedite the shipment of the circuit boards.",
+    "exampleVi": "Vui lòng đẩy nhanh việc giao các bo mạch.",
+    "collocation": "expedite shipping / expedite an order",
+    "paraphrase": "speed up / fast delivery",
+    "stage": "stage-3",
+    "tag": "toeic"
+  },
+  {
+    "id": "v36",
+    "week": 49,
+    "word": "attenuation",
+    "ipa": "/əˌten.juˈeɪ.ʃən/",
+    "pos": "n",
+    "meaning": "sự suy hao tín hiệu (dB)",
+    "example": "Long coaxial cables increase signal attenuation.",
+    "exampleVi": "Cáp đồng trục dài làm tăng độ suy hao tín hiệu.",
+    "collocation": "signal attenuation / attenuation per km",
+    "paraphrase": "signal loss",
+    "stage": "stage-5",
+    "tag": "et-telecom"
+  },
+  {
+    "id": "v37",
+    "week": 51,
+    "word": "transceiver",
+    "ipa": "/trænˈsiː.vər/",
+    "pos": "n",
+    "meaning": "bộ thu phát tín hiệu",
+    "example": "Check the optical transceiver before replacing the cable.",
+    "exampleVi": "Hãy kiểm tra bộ thu phát quang trước khi thay cáp.",
+    "collocation": "optical transceiver / RF transceiver module",
+    "paraphrase": "transmitter and receiver",
+    "stage": "stage-5",
+    "tag": "et-telecom"
+  },
+  {
+    "id": "v38",
+    "week": 53,
+    "word": "latency",
+    "ipa": "/ˈleɪ.tən.si/",
+    "pos": "n",
+    "meaning": "độ trễ (truyền dẫn / hệ thống)",
+    "example": "5G networks aim to deliver ultra-low latency.",
+    "exampleVi": "Mạng 5G hướng tới độ trễ cực thấp.",
+    "collocation": "low latency / interrupt latency",
+    "paraphrase": "delay / response time",
+    "stage": "stage-5",
+    "tag": "et-telecom"
+  },
+  {
+    "id": "v39",
+    "week": 54,
+    "word": "pull-up resistor",
+    "ipa": "/ˈpʊl.ʌp rɪˈzɪs.tər/",
+    "pos": "n",
+    "meaning": "điện trở kéo lên",
+    "example": "The I2C SDA line requires an external pull-up resistor.",
+    "exampleVi": "Đường SDA của I2C cần một điện trở kéo lên bên ngoài.",
+    "collocation": "internal / external pull-up resistor",
+    "paraphrase": "resistor tied to VDD",
+    "stage": "stage-5",
+    "tag": "et-telecom"
+  },
+  {
+    "id": "v40",
+    "week": 60,
+    "word": "bandwidth",
+    "ipa": "/ˈbænd.wɪdθ/",
+    "pos": "n",
+    "meaning": "băng thông",
+    "example": "This antenna provides a wider operating bandwidth.",
+    "exampleVi": "Ăng-ten này cung cấp băng thông hoạt động rộng hơn.",
+    "collocation": "operating bandwidth / available bandwidth",
+    "paraphrase": "frequency range / capacity",
+    "stage": "stage-5",
+    "tag": "et-telecom"
   }
 ]

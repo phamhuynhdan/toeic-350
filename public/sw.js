@@ -1,4 +1,4 @@
-const CACHE_NAME = 'toeic-350-v4';
+const CACHE_NAME = 'toeic-800-v6';
 const PRECACHE_URLS = ['./', './manifest.json', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', (event) => {

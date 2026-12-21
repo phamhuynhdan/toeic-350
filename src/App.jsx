@@ -10,18 +10,35 @@ import {
   CheckCircle2,
   AlertTriangle,
   X,
+  Flame,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import vocabSeed from './data/vocab.json';
 import grammarSeed from './data/grammar.json';
 import listeningSeed from './data/listening.json';
+import readingSeed from './data/reading.json';
+import roadmapData from './data/roadmap.json';
 import {
   extractShareSettingsFromHash,
+  getActiveStreakCount,
   getDefaultState,
+  getStageForWeek,
   getTodayKey,
   loadState,
   recordStudyActivity,
   saveState,
+  setBusyDayMode,
+  toggleEveningMicroStep,
 } from './utils/storage';
+import { applyRewardEvent, getLevelInfo } from './utils/gamification';
+import { rateCard } from './utils/srs';
+import {
+  playCelebrateSound,
+  playCorrectSound,
+  playTapSound,
+  playWrongSound,
+} from './utils/sound';
 import { askGeminiTutor } from './utils/gemini';
 import Dashboard from './components/Dashboard';
 import VocabModule from './components/VocabModule';
@@ -30,11 +47,12 @@ import ListeningModule from './components/ListeningModule';
 import SettingsModule from './components/SettingsModule';
 import AiTutorDrawer from './components/AiTutorDrawer';
 import SelectionAskButton from './components/SelectionAskButton';
+import CelebrationOverlay from './components/CelebrationOverlay';
 
 const TABS = [
   { id: 'dashboard', label: 'Lộ trình', icon: LayoutDashboard },
   { id: 'vocab', label: 'Từ vựng', icon: BookOpen },
-  { id: 'grammar', label: 'Ngữ pháp', icon: FileText },
+  { id: 'grammar', label: 'Đọc & NP', icon: FileText },
   { id: 'listening', label: 'Luyện nghe', icon: Headphones },
   { id: 'settings', label: 'Cài đặt', icon: Settings },
 ];
@@ -42,6 +60,7 @@ const TABS = [
 export default function App() {
   const [appState, setAppState] = useState(() => loadState());
   const [activeTab, setActiveTab] = useState('dashboard');
+  const [grammarSubTabIntent, setGrammarSubTabIntent] = useState(null);
 
   // AI Drawer state
   const [aiOpen, setAiOpen] = useState(false);
@@ -53,10 +72,15 @@ export default function App() {
   const [shareKeyNotice, setShareKeyNotice] = useState(false);
   const [storageWarning, setStorageWarning] = useState(false);
   const [sessionAudioUrls, setSessionAudioUrls] = useState({});
+  const [confettiKey, setConfettiKey] = useState(0);
+  const [rewardToast, setRewardToast] = useState(null);
 
   const mainAreaRef = useRef(null);
+  const appStateRef = useRef(appState);
+  appStateRef.current = appState;
   const aiRequestIdRef = useRef(0);
   const msgSeqRef = useRef(0);
+  const toastSeqRef = useRef(0);
   const sessionAudioUrlsRef = useRef({});
   sessionAudioUrlsRef.current = sessionAudioUrls;
 
@@ -143,7 +167,20 @@ export default function App() {
     return false;
   };
 
-  // Daily Web Notification schedule check
+  const activeStage = useMemo(
+    () => getStageForWeek(appState.currentWeek, roadmapData.stages, roadmapData.weeks) || roadmapData.stages[0],
+    [appState.currentWeek]
+  );
+
+  const prevStageIdRef = useRef(activeStage.id);
+  useEffect(() => {
+    if (prevStageIdRef.current !== activeStage.id) {
+      prevStageIdRef.current = activeStage.id;
+      setAiInteractionId(null);
+    }
+  }, [activeStage.id]);
+
+  // Daily Web Notification schedule check (2 shifts: morning & evening)
   useEffect(() => {
     const checkReminder = () => {
       if (!appState.reminder.enabled) return;
@@ -152,19 +189,58 @@ export default function App() {
 
       const now = new Date();
       const today = getTodayKey(now);
-      if (appState.reminder.lastNotifiedDate === today) return;
-
       const nowMins = now.getHours() * 60 + now.getMinutes();
-      const [th, tm] = String(appState.reminder.time || '20:00').split(':').map(Number);
-      const targetMins = (Number.isFinite(th) ? th : 20) * 60 + (Number.isFinite(tm) ? tm : 0);
-      if (nowMins >= targetMins) {
+      const isBusyToday = Boolean(appState.dailyLog?.[today]?.busyMode);
+
+      const parseHm = (str, fh, fm) => {
+        const [th, tm] = String(str || '').split(':').map(Number);
+        return (Number.isFinite(th) ? th : fh) * 60 + (Number.isFinite(tm) ? tm : fm);
+      };
+
+      const morningEnabled = appState.reminder.morningEnabled !== false;
+      const eveningEnabled = appState.reminder.eveningEnabled !== false;
+      const morningTarget = parseHm(appState.reminder.morningTime || '05:30', 5, 30);
+      const eveningTarget = parseHm(appState.reminder.eveningTime || appState.reminder.time || '20:00', 20, 0);
+
+      // Morning shift window (3 hours from configured time)
+      if (
+        morningEnabled &&
+        appState.reminder.lastNotifiedMorning !== today &&
+        nowMins >= morningTarget &&
+        nowMins < morningTarget + 180
+      ) {
         sendStudyNotification(
-          'Nhắc học TOEIC 350',
-          'Đến giờ học 45 phút hôm nay rồi (15p Từ vựng + 15p Ngữ pháp + 15p Nghe)!'
+          'Ca sáng TOEIC (30 phút)',
+          isBusyToday
+            ? 'Ngày bận: chỉ cần 15 phút ôn Từ vựng SRS để giữ chuỗi hôm nay!'
+            : 'Đến giờ Ca sáng rồi: 15p Từ vựng SRS + 15p Nghe lại / Shadowing!'
         );
         setAppState((prev) => ({
           ...prev,
-          reminder: { ...prev.reminder, lastNotifiedDate: today },
+          reminder: { ...prev.reminder, lastNotifiedMorning: today },
+        }));
+      }
+
+      // Evening shift (skip automatically when Busy Day mode is enabled)
+      if (
+        eveningEnabled &&
+        !isBusyToday &&
+        appState.reminder.lastNotifiedEvening !== today &&
+        appState.reminder.lastNotifiedDate !== today &&
+        nowMins >= eveningTarget &&
+        nowMins < eveningTarget + 180
+      ) {
+        sendStudyNotification(
+          'Ca tối TOEIC (60 phút)',
+          'Đến giờ Ca tối rồi! Vào làm bài theo lịch thứ hôm nay nhé.'
+        );
+        setAppState((prev) => ({
+          ...prev,
+          reminder: {
+            ...prev.reminder,
+            lastNotifiedEvening: today,
+            lastNotifiedDate: today,
+          },
         }));
       }
     };
@@ -172,7 +248,18 @@ export default function App() {
     checkReminder();
     const id = setInterval(checkReminder, 30000);
     return () => clearInterval(id);
-  }, [appState.reminder.enabled, appState.reminder.time, appState.reminder.lastNotifiedDate]);
+  }, [
+    appState.reminder.enabled,
+    appState.reminder.morningEnabled,
+    appState.reminder.morningTime,
+    appState.reminder.eveningEnabled,
+    appState.reminder.eveningTime,
+    appState.reminder.time,
+    appState.reminder.lastNotifiedMorning,
+    appState.reminder.lastNotifiedEvening,
+    appState.reminder.lastNotifiedDate,
+    appState.dailyLog,
+  ]);
 
   const allVocab = useMemo(
     () => [...vocabSeed, ...(appState.vocab.customItems || [])],
@@ -182,6 +269,11 @@ export default function App() {
   const allListening = useMemo(
     () => [...listeningSeed, ...(appState.listening.customItems || [])],
     [appState.listening.customItems]
+  );
+
+  const allReading = useMemo(
+    () => [...readingSeed, ...(appState.reading?.customPassages || [])],
+    [appState.reading?.customPassages]
   );
 
   const totalGrammarQuestions = useMemo(
@@ -223,6 +315,8 @@ export default function App() {
         input: userText,
         previousInteractionId: prevId,
         history: baseHistory,
+        stageId: activeStage.id,
+        week: appState.currentWeek,
       });
       if (reqId !== aiRequestIdRef.current) return;
       if (reply.interactionId) {
@@ -251,20 +345,123 @@ export default function App() {
     sendToAi(promptText, { resetThread: true, contextLabel: label });
   };
 
-  const handleRateCard = (wordId, nextRecord) => {
-    setAppState((prev) => {
-      const updated = recordStudyActivity(prev, 'vocab', 0);
-      return {
-        ...updated,
-        vocab: {
-          ...updated.vocab,
-          srs: {
-            ...updated.vocab.srs,
-            [wordId]: nextRecord,
-          },
-        },
+  const triggerRewardEffects = (summary, soundEnabled) => {
+    if (!summary) return;
+    if (summary.playSound === 'celebrate') {
+      playCelebrateSound(soundEnabled);
+    } else if (summary.playSound === 'correct') {
+      playCorrectSound(soundEnabled, summary.combo || 1);
+    } else if (summary.playSound === 'wrong') {
+      playWrongSound(soundEnabled);
+    } else if (summary.playSound === 'tap') {
+      playTapSound(soundEnabled);
+    }
+
+    if (summary.triggerConfetti) {
+      setConfettiKey((k) => k + 1);
+    }
+
+    // Show concise toast for notable milestones (prioritize biggest celebration)
+    let toastPayload = null;
+    if (summary.leveledUp) {
+      toastPayload = {
+        kind: 'level',
+        title: `Lên cấp Lv.${summary.newLevelInfo.level}!`,
+        subtitle: `${summary.newLevelInfo.title} • +${summary.xpGained} XP`,
       };
-    });
+    } else if (summary.allQuestsJustCompleted) {
+      toastPayload = {
+        kind: 'quest',
+        title: 'Hoàn thành 3/3 nhiệm vụ hôm nay!',
+        subtitle: `Nhận thưởng trọn ngày (+${summary.xpGained} XP)`,
+      };
+    } else if (summary.newBadges?.length > 0) {
+      const badge = summary.newBadges[0];
+      toastPayload = {
+        kind: 'badge',
+        title: `Mở khóa huy hiệu: ${badge.title}`,
+        subtitle: badge.description,
+      };
+    } else if (summary.completedQuests?.length > 0) {
+      const q = summary.completedQuests[0];
+      toastPayload = {
+        kind: 'quest',
+        title: `Xong nhiệm vụ: ${q.label}`,
+        subtitle: `Thưởng +${q.xpReward} XP`,
+      };
+    } else if (summary.comboBonus > 0) {
+      toastPayload = {
+        kind: 'combo',
+        title: `Combo x${summary.combo} liên tiếp!`,
+        subtitle: `Thưởng nóng +${summary.comboBonus} XP`,
+      };
+    }
+
+    if (toastPayload) {
+      setRewardToast({ id: ++toastSeqRef.current, ...toastPayload });
+    }
+  };
+
+  const commitStateAndRewards = (updaterFn, rewardEvent) => {
+    const baseState = updaterFn(appStateRef.current);
+    if (!rewardEvent) {
+      appStateRef.current = baseState;
+      setAppState(baseState);
+      return null;
+    }
+    const { nextState, rewardSummary } = applyRewardEvent(baseState, rewardEvent);
+    appStateRef.current = nextState;
+    setAppState(nextState);
+    triggerRewardEffects(rewardSummary, nextState.settings?.soundEnabled !== false);
+    return rewardSummary;
+  };
+
+  const handleRateCard = (wordId, nextRecord, rating = 'good') => {
+    commitStateAndRewards(
+      (prev) => {
+        const updated = recordStudyActivity(prev, 'vocab', 0);
+        return {
+          ...updated,
+          vocab: {
+            ...updated.vocab,
+            srs: {
+              ...updated.vocab.srs,
+              [wordId]: nextRecord,
+            },
+          },
+        };
+      },
+      { type: 'vocab_card', itemId: wordId, rating }
+    );
+  };
+
+  const handleDuoStepOutcome = ({ isCorrect, isRetry, isMatchPairs }) => {
+    return commitStateAndRewards(
+      (prev) => recordStudyActivity(prev, 'vocab', 0),
+      { type: 'vocab_duo_step', isCorrect, isRetry, isMatchPairs }
+    );
+  };
+
+  const handleDuoLessonComplete = (wordResults, { accuracy }) => {
+    const summary = commitStateAndRewards(
+      (prev) => {
+        const updated = recordStudyActivity(prev, 'vocab', 2);
+        const nextSrs = { ...(updated.vocab.srs || {}) };
+        for (const entry of wordResults || []) {
+          if (!entry?.wordId) continue;
+          nextSrs[entry.wordId] = rateCard(nextSrs[entry.wordId], entry.rating);
+        }
+        return {
+          ...updated,
+          vocab: {
+            ...updated.vocab,
+            srs: nextSrs,
+          },
+        };
+      },
+      { type: 'vocab_duo_complete', accuracy }
+    );
+    return summary?.xpGained || 0;
   };
 
   const handleDeleteCustomVocab = (wordId) => {
@@ -284,31 +481,52 @@ export default function App() {
 
   const handleAnswerGrammar = (question, selectedIndex) => {
     const isCorrect = selectedIndex === question.correctIndex;
-    setAppState((prev) => {
-      const updated = recordStudyActivity(prev, 'grammar', 0);
-      const prevMistakes = updated.grammar.mistakeIds || [];
-      const nextMistakes = !isCorrect
-        ? prevMistakes.includes(question.id)
-          ? prevMistakes
-          : [...prevMistakes, question.id]
-        : prevMistakes;
+    commitStateAndRewards(
+      (prev) => {
+        const updated = recordStudyActivity(prev, 'grammar', 0);
+        const prevMistakes = updated.grammar.mistakeIds || [];
+        const nextMistakes = !isCorrect
+          ? prevMistakes.includes(question.id)
+            ? prevMistakes
+            : [...prevMistakes, question.id]
+          : prevMistakes;
 
-      return {
-        ...updated,
-        grammar: {
-          ...updated.grammar,
-          answers: {
-            ...updated.grammar.answers,
-            [question.id]: {
-              selectedIndex,
-              isCorrect,
-              answeredAt: Date.now(),
+        return {
+          ...updated,
+          grammar: {
+            ...updated.grammar,
+            answers: {
+              ...updated.grammar.answers,
+              [question.id]: {
+                selectedIndex,
+                isCorrect,
+                answeredAt: Date.now(),
+              },
             },
+            mistakeIds: nextMistakes,
           },
-          mistakeIds: nextMistakes,
-        },
-      };
-    });
+        };
+      },
+      { type: 'grammar_answer', itemId: question.id, isCorrect }
+    );
+  };
+
+  const handleListeningCheck = (itemId, accuracy) => {
+    commitStateAndRewards(
+      (prev) => {
+        const updated = recordStudyActivity(prev, 'listening', 0);
+        if (accuracy < 80) return updated;
+        const completed = updated.listening.completedIds || [];
+        return {
+          ...updated,
+          listening: {
+            ...updated.listening,
+            completedIds: completed.includes(itemId) ? completed : [...completed, itemId],
+          },
+        };
+      },
+      { type: 'listening_complete', itemId, accuracy }
+    );
   };
 
   const handleImportGrammar = (newQuestions) => {
@@ -321,10 +539,53 @@ export default function App() {
     }));
   };
 
+  const handleNavigate = (tabId, options = {}) => {
+    setActiveTab(tabId);
+    if (tabId === 'grammar' && options?.subTab) {
+      setGrammarSubTabIntent({ subTab: options.subTab, sundayDrill: Boolean(options.sundayDrill) });
+    }
+  };
+
+  const handleToggleIpaMastered = (ipaId) => {
+    setAppState((prev) => {
+      const updated = recordStudyActivity(prev, 'vocab', 0);
+      const currentList = Array.isArray(updated.vocab?.masteredIpaIds) ? updated.vocab.masteredIpaIds : [];
+      const exists = currentList.includes(ipaId);
+      const nextList = exists ? currentList.filter((id) => id !== ipaId) : [...currentList, ipaId];
+      return {
+        ...updated,
+        vocab: {
+          ...updated.vocab,
+          masteredIpaIds: nextList,
+        },
+      };
+    });
+  };
+
+  const handleTagMistake = (questionId, reasonId) => {
+    setAppState((prev) => {
+      const nextTags = { ...(prev.grammar?.mistakeTags || {}) };
+      if (!reasonId) {
+        delete nextTags[questionId];
+      } else {
+        nextTags[questionId] = reasonId;
+      }
+      return {
+        ...prev,
+        grammar: {
+          ...prev.grammar,
+          mistakeTags: nextTags,
+        },
+      };
+    });
+  };
+
   const handleDeleteCustomGrammar = (questionId) => {
     setAppState((prev) => {
       const nextAnswers = { ...(prev.grammar.answers || {}) };
       delete nextAnswers[questionId];
+      const nextTags = { ...(prev.grammar.mistakeTags || {}) };
+      delete nextTags[questionId];
       return {
         ...prev,
         grammar: {
@@ -332,19 +593,25 @@ export default function App() {
           customQuestions: (prev.grammar.customQuestions || []).filter((q) => q.id !== questionId),
           answers: nextAnswers,
           mistakeIds: (prev.grammar.mistakeIds || []).filter((id) => id !== questionId),
+          mistakeTags: nextTags,
         },
       };
     });
   };
 
   const handleRemoveMistake = (questionId) => {
-    setAppState((prev) => ({
-      ...prev,
-      grammar: {
-        ...prev.grammar,
-        mistakeIds: (prev.grammar.mistakeIds || []).filter((id) => id !== questionId),
-      },
-    }));
+    setAppState((prev) => {
+      const nextTags = { ...(prev.grammar.mistakeTags || {}) };
+      delete nextTags[questionId];
+      return {
+        ...prev,
+        grammar: {
+          ...prev.grammar,
+          mistakeIds: (prev.grammar.mistakeIds || []).filter((id) => id !== questionId),
+          mistakeTags: nextTags,
+        },
+      };
+    });
   };
 
   const handleRegisterSessionAudio = (urlMap) => {
@@ -372,21 +639,25 @@ export default function App() {
     }));
   };
 
-  const handleSaveFlashcardFromAi = ({ word, meaning, example }) => {
-    const normalizedWord = String(word || '').toLowerCase().trim();
+  const handleQuickAddVocabCard = (card) => {
+    const normalizedWord = String(card?.word || '').toLowerCase().trim();
     if (!normalizedWord) return;
     if (allVocab.some((w) => String(w.word || '').toLowerCase().trim() === normalizedWord)) {
       return;
     }
     const newCard = {
-      id: `ai-fc-${Date.now()}`,
-      week: appState.currentWeek || 1,
-      word,
-      ipa: '/.../',
-      pos: 'n/v',
-      meaning,
-      example,
-      exampleVi: '',
+      id: `quick-fc-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      week: card.week || appState.currentWeek || 1,
+      word: String(card.word).trim(),
+      ipa: String(card.ipa || '').trim() || '/.../',
+      pos: String(card.pos || 'n/v').trim(),
+      meaning: String(card.meaning || '').trim() || normalizedWord,
+      example: String(card.example || `We use "${card.word}" in practice.`).trim(),
+      exampleVi: String(card.exampleVi || '').trim(),
+      collocation: String(card.collocation || '').trim(),
+      paraphrase: String(card.paraphrase || '').trim(),
+      stage: card.stage || activeStage.id,
+      tag: card.tag === 'et-telecom' ? 'et-telecom' : 'toeic',
       isCustom: true,
     };
     setAppState((prev) => ({
@@ -396,6 +667,104 @@ export default function App() {
         customItems: [...(prev.vocab.customItems || []), newCard],
       },
     }));
+  };
+
+  const handleAnswerReading = (question, selectedIndex) => {
+    const isCorrect = selectedIndex === question.correctIndex;
+    commitStateAndRewards(
+      (prev) => {
+        const updated = recordStudyActivity(prev, 'grammar', 0);
+        return {
+          ...updated,
+          reading: {
+            ...(updated.reading || { answers: {}, customPassages: [] }),
+            answers: {
+              ...(updated.reading?.answers || {}),
+              [question.id]: {
+                selectedIndex,
+                isCorrect,
+                answeredAt: Date.now(),
+              },
+            },
+          },
+        };
+      },
+      { type: 'reading_answer', itemId: question.id, isCorrect }
+    );
+  };
+
+  const handleImportReading = (newPassages) => {
+    setAppState((prev) => ({
+      ...prev,
+      reading: {
+        ...(prev.reading || { answers: {}, customPassages: [] }),
+        customPassages: [...(prev.reading?.customPassages || []), ...newPassages],
+      },
+    }));
+  };
+
+  const handleDeleteReading = (passageId) => {
+    setAppState((prev) => ({
+      ...prev,
+      reading: {
+        ...(prev.reading || { answers: {}, customPassages: [] }),
+        customPassages: (prev.reading?.customPassages || []).filter((p) => p.id !== passageId),
+      },
+    }));
+  };
+
+  const handleCompleteQuickCheck = (checkResult) => {
+    const mins = Math.max(1, Math.round((checkResult?.durationSec || 60) / 60));
+    commitStateAndRewards(
+      (prev) => {
+        const updated = recordStudyActivity(prev, 'grammar', mins);
+        const prevList = Array.isArray(updated.quickChecks?.history) ? updated.quickChecks.history : [];
+        return {
+          ...updated,
+          quickChecks: {
+            history: [checkResult, ...prevList].slice(0, 20),
+          },
+        };
+      },
+      {
+        type: 'quick_check_complete',
+        accuracyPct: checkResult?.accuracyPct || 0,
+        improved: checkResult?.deltaPct !== null && Number(checkResult?.deltaPct) > 0,
+      }
+    );
+  };
+
+  const handleSaveFlashcardFromAi = ({ word, meaning, example, collocation = '', tag = 'toeic' }) => {
+    handleQuickAddVocabCard({
+      word,
+      meaning,
+      example,
+      collocation,
+      tag,
+      week: appState.currentWeek || 1,
+      stage: activeStage.id,
+    });
+  };
+
+  const handleCompleteStageExam = (stageId, examResult) => {
+    const durationMins = Math.max(1, Math.round((examResult?.durationSec || 60) / 60));
+    commitStateAndRewards(
+      (prev) => {
+        const updated = recordStudyActivity(prev, 'grammar', durationMins);
+        const prevHistory = updated.stageExams?.history || {};
+        const prevList = Array.isArray(prevHistory[stageId]) ? prevHistory[stageId] : [];
+        return {
+          ...updated,
+          stageExams: {
+            history: {
+              ...prevHistory,
+              [stageId]: [examResult, ...prevList].slice(0, 10),
+            },
+          },
+        };
+      },
+      { type: 'stage_exam_complete', stageId, passed: Boolean(examResult?.passed) }
+    );
   };
 
   const handleSaveNotebook = (content, label) => {
@@ -409,6 +778,18 @@ export default function App() {
   };
 
   const mistakeCount = (appState.grammar.mistakeIds || []).length;
+  const displayStreak = getActiveStreakCount(appState.streak, getTodayKey());
+  const levelInfo = getLevelInfo(appState.gamification?.xp || 0);
+  const soundEnabled = appState.settings.soundEnabled !== false;
+  const toggleSound = () => {
+    setAppState((prev) => ({
+      ...prev,
+      settings: {
+        ...prev.settings,
+        soundEnabled: !(prev.settings.soundEnabled !== false),
+      },
+    }));
+  };
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800">
@@ -419,8 +800,8 @@ export default function App() {
             <GraduationCap className="h-5 w-5" />
           </div>
           <div>
-            <div className="text-sm font-bold text-slate-900">TOEIC 350</div>
-            <div className="text-[11px] font-medium text-slate-500">Lộ trình 12 tuần</div>
+            <div className="text-sm font-bold text-slate-900">TOEIC 0→800</div>
+            <div className="text-[11px] font-medium text-slate-500">Lộ trình ĐTVT 2028</div>
           </div>
         </div>
 
@@ -472,38 +853,86 @@ export default function App() {
         }`}
       >
         {/* Top Mobile/Tablet Header */}
-        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur lg:hidden">
-          <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-white">
-              <GraduationCap className="h-4 w-4" />
+        <header className="safe-top sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-slate-200 bg-white/95 px-3.5 py-2.5 backdrop-blur lg:hidden">
+          <div className="flex min-w-0 items-center gap-2">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-600 text-white">
+              <GraduationCap className="h-4 w-4" aria-hidden="true" />
             </div>
-            <div>
-              <div className="text-sm font-bold text-slate-900">TOEIC 350</div>
-              <div className="text-[11px] text-slate-500">Tuần {appState.currentWeek}/12</div>
+            <div className="min-w-0">
+              <div className="truncate text-sm font-bold text-slate-900">TOEIC 0→800</div>
+              <div className="text-[11px] font-semibold text-indigo-600">
+                Lv.{levelInfo.level} • {levelInfo.xp} XP
+              </div>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={() => setAiOpen((o) => !o)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm"
-          >
-            <Sparkles className="h-3.5 w-3.5" /> Gia sư AI
-          </button>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <span
+              className="inline-flex items-center gap-0.5 rounded-xl bg-amber-50 px-2 py-1.5 text-xs font-bold text-amber-700 ring-1 ring-amber-200"
+              title="Chuỗi ngày học liên tiếp"
+            >
+              <Flame className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
+              {displayStreak}
+            </span>
+            <button
+              type="button"
+              onClick={toggleSound}
+              aria-label={soundEnabled ? 'Tắt hiệu ứng âm thanh' : 'Bật hiệu ứng âm thanh'}
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
+            >
+              {soundEnabled ? (
+                <Volume2 className="h-4 w-4 text-blue-600" aria-hidden="true" />
+              ) : (
+                <VolumeX className="h-4 w-4 text-slate-400" aria-hidden="true" />
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => setAiOpen((o) => !o)}
+              className="inline-flex h-9 items-center gap-1 rounded-xl bg-indigo-600 px-2.5 text-xs font-semibold text-white shadow-sm"
+            >
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> AI
+            </button>
+          </div>
         </header>
 
         {/* Desktop Compact Top Bar */}
         <header className="sticky top-0 z-20 hidden items-center justify-between gap-3 border-b border-slate-200 bg-white/90 px-4 py-3 backdrop-blur lg:flex lg:px-6">
           <div className="min-w-0 truncate text-sm font-semibold text-slate-700">
-            {TABS.find((t) => t.id === activeTab)?.label} — Mục tiêu 0 → 350 TOEIC (Nghe & Đọc)
+            {TABS.find((t) => t.id === activeTab)?.label} — {activeStage.shortLabel}: {activeStage.scoreGoal} (Mục tiêu 800 &amp; ĐTVT 2028)
           </div>
-          <button
-            type="button"
-            onClick={() => setAiOpen((o) => !o)}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
-          >
-            <Sparkles className="h-3.5 w-3.5" />
-            {aiOpen ? 'Đóng Gia sư AI' : 'Mở Hỏi Gia sư AI'}
-          </button>
+          <div className="flex shrink-0 items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-50 px-2.5 py-1.5 text-xs font-bold text-indigo-700">
+              Lv.{levelInfo.level} • {levelInfo.xp} XP
+            </span>
+            <span
+              className="inline-flex items-center gap-1 rounded-xl bg-amber-50 px-2.5 py-1.5 text-xs font-bold text-amber-700 ring-1 ring-amber-200"
+              title="Chuỗi ngày học liên tiếp"
+            >
+              <Flame className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
+              {displayStreak} ngày
+            </span>
+            <button
+              type="button"
+              onClick={toggleSound}
+              aria-label={soundEnabled ? 'Tắt hiệu ứng âm thanh' : 'Bật hiệu ứng âm thanh'}
+              title={soundEnabled ? 'Âm thanh: Bật' : 'Âm thanh: Tắt'}
+              className="flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+            >
+              {soundEnabled ? (
+                <Volume2 className="h-4 w-4 text-blue-600" aria-hidden="true" />
+              ) : (
+                <VolumeX className="h-4 w-4 text-slate-400" aria-hidden="true" />
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => setAiOpen((o) => !o)}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+            >
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              {aiOpen ? 'Đóng Gia sư AI' : 'Mở Hỏi Gia sư AI'}
+            </button>
+          </div>
         </header>
 
         {/* Study Workspace */}
@@ -539,11 +968,19 @@ export default function App() {
           {activeTab === 'dashboard' && (
             <Dashboard
               appState={appState}
-              onNavigate={setActiveTab}
+              allVocab={allVocab}
+              onNavigate={handleNavigate}
               onSelectWeek={(week) => setAppState((prev) => ({ ...prev, currentWeek: week }))}
               onLogMinutes={(area, mins) =>
                 setAppState((prev) => recordStudyActivity(prev, area, mins))
               }
+              onToggleBusyMode={(busy) =>
+                setAppState((prev) => setBusyDayMode(prev, busy))
+              }
+              onToggleMicroStep={(stepId) =>
+                setAppState((prev) => toggleEveningMicroStep(prev, stepId))
+              }
+              onQuickAddVocab={handleQuickAddVocabCard}
               onUpdateReminder={(patch) =>
                 setAppState((prev) => ({
                   ...prev,
@@ -551,6 +988,9 @@ export default function App() {
                 }))
               }
               onSendNotification={sendStudyNotification}
+              onCompleteStageExam={handleCompleteStageExam}
+              onCompleteQuickCheck={handleCompleteQuickCheck}
+              onAskAi={handleAskAiWithContext}
               totalVocabCount={allVocab.length}
               totalGrammarCount={totalGrammarQuestions}
               totalListeningCount={allListening.length}
@@ -561,12 +1001,28 @@ export default function App() {
             <VocabModule
               allVocab={allVocab}
               srsMap={appState.vocab.srs}
+              masteredIpaIds={appState.vocab.masteredIpaIds || []}
               speed={appState.vocab.speed}
+              autoPlayAudio={appState.vocab.autoPlayAudio !== false}
+              soundEnabled={soundEnabled}
+              combo={appState.gamification?.combo || 0}
               currentWeek={appState.currentWeek}
               onChangeSpeed={(speed) =>
                 setAppState((prev) => ({ ...prev, vocab: { ...prev.vocab, speed } }))
               }
+              onToggleAutoPlay={() =>
+                setAppState((prev) => ({
+                  ...prev,
+                  vocab: {
+                    ...prev.vocab,
+                    autoPlayAudio: !(prev.vocab.autoPlayAudio !== false),
+                  },
+                }))
+              }
+              onToggleIpaMastered={handleToggleIpaMastered}
               onRateCard={handleRateCard}
+              onDuoStepOutcome={handleDuoStepOutcome}
+              onDuoLessonComplete={handleDuoLessonComplete}
               onImportWords={(newWords) =>
                 setAppState((prev) => ({
                   ...prev,
@@ -578,18 +1034,30 @@ export default function App() {
               }
               onDeleteWord={handleDeleteCustomVocab}
               onAskAi={handleAskAiWithContext}
+              onGoDashboard={() => setActiveTab('dashboard')}
             />
           )}
 
           {activeTab === 'grammar' && (
             <GrammarModule
               grammarState={appState.grammar}
+              readingPassages={allReading}
+              readingAnswers={appState.reading?.answers || {}}
               currentWeek={appState.currentWeek}
+              soundEnabled={soundEnabled}
+              subTabIntent={grammarSubTabIntent}
+              onClearSubTabIntent={() => setGrammarSubTabIntent(null)}
               onAnswerQuestion={handleAnswerGrammar}
+              onAnswerReading={handleAnswerReading}
+              onImportReading={handleImportReading}
+              onDeleteReading={handleDeleteReading}
+              onSaveParaphraseCard={handleQuickAddVocabCard}
+              onTagMistake={handleTagMistake}
               onRemoveMistake={handleRemoveMistake}
               onImportQuestions={handleImportGrammar}
               onDeleteQuestion={handleDeleteCustomGrammar}
               onAskAi={handleAskAiWithContext}
+              onNavigateVocab={() => setActiveTab('vocab')}
             />
           )}
 
@@ -598,6 +1066,7 @@ export default function App() {
               items={allListening}
               listeningState={appState.listening}
               currentWeek={appState.currentWeek}
+              soundEnabled={soundEnabled}
               sessionAudioUrls={sessionAudioUrls}
               onRegisterSessionAudio={handleRegisterSessionAudio}
               onUpdatePrefs={(patch) =>
@@ -606,19 +1075,7 @@ export default function App() {
                   listening: { ...prev.listening, ...patch },
                 }))
               }
-              onMarkCompleted={(itemId) =>
-                setAppState((prev) => {
-                  const updated = recordStudyActivity(prev, 'listening', 0);
-                  const completed = updated.listening.completedIds || [];
-                  return {
-                    ...updated,
-                    listening: {
-                      ...updated.listening,
-                      completedIds: completed.includes(itemId) ? completed : [...completed, itemId],
-                    },
-                  };
-                })
-              }
+              onMarkCompleted={handleListeningCheck}
               onImportListening={(newItems) =>
                 setAppState((prev) => ({
                   ...prev,
@@ -636,7 +1093,12 @@ export default function App() {
           {activeTab === 'settings' && (
             <SettingsModule
               appState={appState}
-              allSeedData={{ vocab: vocabSeed, grammar: grammarSeed, listening: listeningSeed }}
+              allSeedData={{
+                vocab: vocabSeed,
+                grammar: grammarSeed,
+                listening: listeningSeed,
+                reading: readingSeed,
+              }}
               onSaveSettings={(patch) =>
                 setAppState((prev) => ({
                   ...prev,
@@ -676,6 +1138,7 @@ export default function App() {
         isLoading={aiLoading}
         errorMsg={aiError}
         hasApiKey={Boolean(appState.settings.geminiApiKey?.trim())}
+        activeStage={activeStage}
         onSendMessage={(txt) => sendToAi(txt, { resetThread: false })}
         onClearChat={() => {
           aiRequestIdRef.current++;
@@ -688,6 +1151,13 @@ export default function App() {
         onSaveNotebook={handleSaveNotebook}
         onSaveFlashcard={handleSaveFlashcardFromAi}
         onGoToSettings={() => setActiveTab('settings')}
+      />
+
+      {/* Celebration Confetti & Reward Toast */}
+      <CelebrationOverlay
+        confettiKey={confettiKey}
+        toast={rewardToast}
+        onDismissToast={() => setRewardToast(null)}
       />
 
       {/* Mobile Bottom Navigation */}

@@ -1,4 +1,4 @@
-name: Deploy TOEIC 350 to GitHub Pages
+name: Deploy TOEIC 0-800 & DTVT to GitHub Pages
 
 on:
   push:
@@ -27,6 +27,8 @@ jobs:
           cache: 'npm'
       - name: Install dependencies
         run: npm ci
+      - name: Run logic checks
+        run: node scripts/verify_logic.mjs
       - name: Build
         run: npm run build
       - name: Setup Pages

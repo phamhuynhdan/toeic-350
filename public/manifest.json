@@ -1,7 +1,7 @@
 {
-  "name": "TOEIC 350 - Lộ Trình 12 Tuần",
-  "short_name": "TOEIC 350",
-  "description": "Học TOEIC từ con số 0 lên 350 (Nghe - Đọc) trong 12 tuần với Flashcard SRS, Ngữ pháp Part 5, Luyện nghe Part 1-2 và Gia sư AI.",
+  "name": "TOEIC 0→800 & ĐTVT 2028",
+  "short_name": "TOEIC 800",
+  "description": "Web App tự học TOEIC từ con số 0 lên 800+ trong 12 tháng và tiếng Anh chuyên ngành Điện tử Viễn thông 2028 (2 ca/ngày, SRS, Dictation, Thi thử cuối chặng, Gia sư AI).",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

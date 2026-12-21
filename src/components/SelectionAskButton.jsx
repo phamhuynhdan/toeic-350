@@ -99,7 +99,7 @@ export default function SelectionAskButton({ containerRef, onAskSelection }) {
       }}
       onClick={() => {
         pressingRef.current = false;
-        const prompt = `Giải thích nghĩa và cách dùng cụm/từ tiếng Anh "${popup.text}" trong ngữ cảnh câu: "${popup.contextSentence}". Giải thích thật ngắn gọn, dễ hiểu cho người mất gốc TOEIC 0-350.`;
+        const prompt = `Giải thích nghĩa và cách dùng cụm/từ tiếng Anh "${popup.text}" trong ngữ cảnh câu: "${popup.contextSentence}". Giải thích ngắn gọn, đúng trình độ chặng học hiện tại của tôi.`;
         onAskSelection(prompt, `Cụm từ: "${popup.text}"`);
         window.getSelection()?.removeAllRanges();
         setPopup(null);

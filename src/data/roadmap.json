@@ -1,48 +1,171 @@
 {
-  "targetScore": 350,
+  "targetScore": 800,
   "dailyPlan": [
-    { "id": "vocab", "label": "Từ vựng SRS", "targetMinutes": 15 },
-    { "id": "grammar", "label": "Ngữ pháp & Part 5", "targetMinutes": 15 },
-    { "id": "listening", "label": "Luyện nghe Part 1-2", "targetMinutes": 15 }
+    { "id": "vocab", "label": "Từ vựng SRS (Ca sáng)", "targetMinutes": 15, "shift": "morning" },
+    { "id": "listening", "label": "Nghe lại / Shadowing", "targetMinutes": 15, "shift": "morning" },
+    { "id": "grammar", "label": "Ngữ pháp & Reading (Ca tối)", "targetMinutes": 60, "shift": "evening" }
   ],
+  "scheduleShifts": {
+    "morning": {
+      "label": "Ca sáng",
+      "defaultTime": "05:30",
+      "endTime": "06:00",
+      "totalMinutes": 30,
+      "blocks": [
+        { "id": "vocab", "label": "Từ vựng SRS", "minutes": 15 },
+        { "id": "listening", "label": "Nghe lại / Shadowing", "minutes": 15 }
+      ]
+    },
+    "evening": {
+      "label": "Ca tối",
+      "defaultTime": "20:00",
+      "endTime": "21:00",
+      "totalMinutes": 60
+    },
+    "busyDay": {
+      "label": "Chế độ ngày bận",
+      "totalMinutes": 15,
+      "targetCards": 10
+    }
+  },
   "stages": [
     {
       "id": "stage-1",
-      "title": "Lấy lại gốc",
-      "weekRange": "Tuần 1 - 4",
-      "scoreGoal": "0 → 150 điểm",
+      "shortLabel": "Chặng 1",
+      "title": "Lấy gốc nền tảng",
+      "monthRange": "Tháng 1 – 3",
+      "weekRange": "Tuần 1 - 12",
+      "scoreGoal": "0 → 350 điểm",
+      "minScore": 0,
+      "targetScore": 350,
       "color": "blue",
-      "description": "Làm quen 120 từ vựng văn phòng thông dụng, nắm chắc 6 chủ điểm ngữ pháp nền tảng và tập nghe bắt từ khóa câu đơn Part 1."
+      "description": "Xây nền phát âm, 300+ từ thông dụng, 6 chủ điểm ngữ pháp cốt lõi, nghe bắt từ khóa Part 1–2 và Part 5 mức dễ."
     },
     {
       "id": "stage-2",
-      "title": "Xây phản xạ",
-      "weekRange": "Tuần 5 - 8",
-      "scoreGoal": "150 → 260 điểm",
+      "shortLabel": "Chặng 2",
+      "title": "Bứt tốc trung cấp",
+      "monthRange": "Tháng 4 – 6",
+      "weekRange": "Tuần 13 - 24",
+      "scoreGoal": "350 → 550 điểm",
+      "minScore": 350,
+      "targetScore": 550,
       "color": "indigo",
-      "description": "Mở rộng vốn từ công việc, giải nhanh câu hỏi Part 5 mức dễ trong 20 giây và luyện phản xạ hỏi - đáp Wh- / Yes-No của Part 2."
+      "description": "Mở rộng Collocation công sở, giải nhanh Part 5–6 trong 25s/câu, bắt đầu nghe hội thoại ngắn Part 3–4 và tránh bẫy trả lời gián tiếp."
     },
     {
       "id": "stage-3",
-      "title": "Chạm mốc 350",
-      "weekRange": "Tuần 9 - 12",
-      "scoreGoal": "260 → 350 điểm",
+      "shortLabel": "Chặng 3",
+      "title": "Làm chủ Paraphrase",
+      "monthRange": "Tháng 7 – 9",
+      "weekRange": "Tuần 25 - 36",
+      "scoreGoal": "550 → 700 điểm",
+      "minScore": 550,
+      "targetScore": 700,
+      "color": "violet",
+      "description": "Luyện kỹ năng đọc lướt Skimming/Scanning Part 7 đoạn đơn - đoạn kép, nhận diện cặp từ Paraphrase ở Part 3, 4, 7."
+    },
+    {
+      "id": "stage-4",
+      "shortLabel": "Chặng 4",
+      "title": "Về đích 700–800+",
+      "monthRange": "Tháng 10 – 12",
+      "weekRange": "Tuần 37 - 48",
+      "scoreGoal": "700 → 800+ điểm",
+      "minScore": 700,
+      "targetScore": 800,
       "color": "emerald",
-      "description": "Ôn sâu toàn bộ thẻ từ SRS đến hạn, xử lý sạch Sổ lỗi sai ngữ pháp và nghe chép chính tả chuẩn ở tốc độ thực tế 1.0x."
+      "description": "Luyện đề chuẩn áp lực thời gian thật, tối ưu phân bổ 75 phút Reading, xóa sạch Sổ lỗi sai và xử lý câu phân loại 800+."
+    },
+    {
+      "id": "stage-5",
+      "shortLabel": "Chặng 5",
+      "title": "Tiếng Anh ĐTVT đi làm 2028",
+      "monthRange": "6 tháng trước tốt nghiệp",
+      "weekRange": "Tuần 49 - 72",
+      "scoreGoal": "ĐTVT Thực chiến",
+      "minScore": 750,
+      "targetScore": 850,
+      "color": "amber",
+      "description": "Đọc hiểu Datasheet linh kiện/vi điều khiển & tài liệu Viễn thông, viết Email kỹ thuật/CV chuẩn kỹ sư và luyện phỏng vấn bảo vệ đồ án."
     }
   ],
   "weeks": [
     { "week": 1, "stageId": "stage-1", "title": "Làm quen văn phòng & Câu đơn", "focus": "30 từ nền tảng, S+V+O, nghe Part 1 tả người" },
     { "week": 2, "stageId": "stage-1", "title": "Lịch họp & 5 thì cơ bản", "focus": "Từ vựng lịch trình, chia thì hiện tại & quá khứ" },
     { "week": 3, "stageId": "stage-1", "title": "Nhân sự & Đại từ", "focus": "Phân biệt I/me/my/mine/myself, nghe câu hỏi Ai/Ở đâu" },
-    { "week": 4, "stageId": "stage-1", "title": "Vị trí & Thời gian", "focus": "Giới từ in/on/at/next to, ôn tập chặng 1" },
-    { "week": 5, "stageId": "stage-2", "title": "Mua bán & Hóa đơn", "focus": "Từ vựng đơn hàng, câu hỏi Wh- trong Part 2" },
-    { "week": 6, "stageId": "stage-2", "title": "Nối câu mạch lạc", "focus": "Liên từ and/but/because/so/although, Part 5 dễ" },
-    { "week": 7, "stageId": "stage-2", "title": "Email & Báo cáo", "focus": "Tăng tốc độ nghe 1.0x, tránh bẫy đồng âm Part 2" },
-    { "week": 8, "stageId": "stage-2", "title": "Tổng ôn Part 1-2-5", "focus": "Làm lại Sổ lỗi sai, kiểm tra giữa lộ trình" },
-    { "week": 9, "stageId": "stage-3", "title": "Hoạt động công ty", "focus": "Từ vựng đào tạo & hội thảo, phản xạ Yes/No" },
-    { "week": 10, "stageId": "stage-3", "title": "Khách hàng & Dịch vụ", "focus": "Nghe chép câu dài 8-10 từ, mẹo loại trừ Part 5" },
-    { "week": 11, "stageId": "stage-3", "title": "Siết chặt lỗ hổng", "focus": "Xóa sạch Sổ lỗi sai, ôn thẻ Khó/Quên" },
-    { "week": 12, "stageId": "stage-3", "title": "Về đích 350 TOEIC", "focus": "Ôn tổng hợp Nghe - Đọc tốc độ chuẩn" }
+    { "week": 4, "stageId": "stage-1", "title": "Vị trí & Thời gian", "focus": "Giới từ in/on/at/next to, ôn tập nền tảng tháng 1" },
+    { "week": 5, "stageId": "stage-1", "title": "Mua bán & Hóa đơn", "focus": "Từ vựng đơn hàng, câu hỏi Wh- trong Part 2" },
+    { "week": 6, "stageId": "stage-1", "title": "Nối câu mạch lạc", "focus": "Liên từ and/but/because/so/although, Part 5 dễ" },
+    { "week": 7, "stageId": "stage-1", "title": "Email & Báo cáo", "focus": "Tăng tốc độ nghe 1.0x, tránh bẫy đồng âm Part 2" },
+    { "week": 8, "stageId": "stage-1", "title": "Tổng ôn Part 1-2-5", "focus": "Làm lại Sổ lỗi sai, kiểm tra giữa Chặng 1" },
+    { "week": 9, "stageId": "stage-1", "title": "Hoạt động công ty", "focus": "Từ vựng đào tạo & hội thảo, phản xạ Yes/No" },
+    { "week": 10, "stageId": "stage-1", "title": "Khách hàng & Dịch vụ", "focus": "Nghe chép câu dài 8-10 từ, mẹo loại trừ Part 5" },
+    { "week": 11, "stageId": "stage-1", "title": "Siết chặt lỗ hổng", "focus": "Xóa sạch Sổ lỗi sai, ôn thẻ Khó/Quên" },
+    { "week": 12, "stageId": "stage-1", "title": "Về đích Chặng 1 (350 TOEIC)", "focus": "Ôn tổng hợp & làm bài Thi thử cuối Chặng 1" },
+
+    { "week": 13, "stageId": "stage-2", "title": "Collocation Nhân sự & Tuyển dụng", "focus": "Cụm từ đi kèm về ứng viên, hợp đồng, phỏng vấn" },
+    { "week": 14, "stageId": "stage-2", "title": "Bị động & Hòa hợp Chủ - Vị", "focus": "Mẹo phân biệt chủ động/bị động không cần dịch hết câu" },
+    { "week": 15, "stageId": "stage-2", "title": "Part 2 bẫy trả lời gián tiếp", "focus": "Phản xạ với câu trả lời vòng vo (I haven't checked yet...)" },
+    { "week": 16, "stageId": "stage-2", "title": "Tài chính, Ngân sách & Hóa đơn", "focus": "Từ vựng kế toán, giải nhanh Part 5 trong 25 giây" },
+    { "week": 17, "stageId": "stage-2", "title": "Mệnh đề quan hệ cơ bản", "focus": "Phân biệt who/whom/whose/which/that trong Part 5" },
+    { "week": 18, "stageId": "stage-2", "title": "Khởi động Part 3 (Hội thoại 2 người)", "focus": "Kỹ năng đọc trước 3 câu hỏi và bắt từ khóa chuyển ý" },
+    { "week": 19, "stageId": "stage-2", "title": "So sánh hơn, nhất & Cấp số nhân", "focus": "Dấu hiệu than/the -est/much/far, tránh bẫy lặp từ" },
+    { "week": 20, "stageId": "stage-2", "title": "Làm quen Part 6 (Điền đoạn văn)", "focus": "Mẹo điền câu liên kết ngữ cảnh và từ nối however/therefore" },
+    { "week": 21, "stageId": "stage-2", "title": "Khởi động Part 4 (Thông báo ngắn)", "focus": "Nghe chủ đề bài nói: bản tin, lời nhắn thoại, thông báo" },
+    { "week": 22, "stageId": "stage-2", "title": "Du lịch, Công tác & Nhà hàng", "focus": "Từ vựng đặt phòng, hủy chuyến, câu hỏi Why/How trong Part 3-4" },
+    { "week": 23, "stageId": "stage-2", "title": "Tổng ôn Part 2-3-4-5-6", "focus": "Xử lý sổ lỗi sai theo nguyên nhân thiếu từ/ngữ pháp" },
+    { "week": 24, "stageId": "stage-2", "title": "Về đích Chặng 2 (550 TOEIC)", "focus": "Ôn tổng hợp & làm bài Thi thử cuối Chặng 2" },
+
+    { "week": 25, "stageId": "stage-3", "title": "Nhận diện Paraphrase Part 3-4", "focus": "Ghi chép cặp từ đồng nghĩa hay gặp giữa audio và đáp án" },
+    { "week": 26, "stageId": "stage-3", "title": "Skimming & Scanning Part 7", "focus": "Tìm nhanh ngày giờ, tên người, con số trong email & thông báo" },
+    { "week": 27, "stageId": "stage-3", "title": "Hội thoại kèm Bảng biểu / Lịch trình", "focus": "Kết hợp tai nghe và mắt nhìn dữ liệu trên hình (Graphic)" },
+    { "week": 28, "stageId": "stage-3", "title": "Part 7 Email & Quảng cáo nội bộ", "focus": "Phân tích mục đích văn bản và bẫy từ khóa giống hệt bài" },
+    { "week": 29, "stageId": "stage-3", "title": "Từ nối nâng cao & Giới từ cụm", "focus": "Despite/Although, Due to/Because, In addition to/Besides" },
+    { "week": 30, "stageId": "stage-3", "title": "Tin nhắn chuỗi (Text Message Chain)", "focus": "Hiểu ngữ cảnh câu hỏi trích dẫn 'What does X mean by...'" },
+    { "week": 31, "stageId": "stage-3", "title": "Đọc hiểu đoạn kép (Double Passage)", "focus": "Kỹ năng đối chiếu thông tin chéo giữa 2 văn bản liên quan" },
+    { "week": 32, "stageId": "stage-3", "title": "Cấu tạo câu & Phân từ V-ing/V-ed", "focus": "Nhận diện vai trò tính từ của phân từ trong câu dài" },
+    { "week": 33, "stageId": "stage-3", "title": "Câu hỏi suy luận (Inference)", "focus": "Tránh suy diễn quá xa, chỉ bám bằng chứng Paraphrase trong bài" },
+    { "week": 34, "stageId": "stage-3", "title": "Luyện tốc độ Part 5-6 (20 phút)", "focus": "Hoàn thành 46 câu Part 5-6 chính xác và giữ sức cho Part 7" },
+    { "week": 35, "stageId": "stage-3", "title": "Tổng ôn Paraphrase & Sổ lỗi sai", "focus": "Dọn sạch lỗi bẫy nghe và lỗi hổng từ vựng tích lũy" },
+    { "week": 36, "stageId": "stage-3", "title": "Về đích Chặng 3 (700 TOEIC)", "focus": "Ôn tổng hợp & làm bài Thi thử cuối Chặng 3" },
+
+    { "week": 37, "stageId": "stage-4", "title": "Rút gọn mệnh đề quan hệ & Đảo ngữ", "focus": "Xử lý câu ngữ pháp phân loại mức 700-800+" },
+    { "week": 38, "stageId": "stage-4", "title": "Câu điều kiện & Thức giả định", "focus": "Mẹo nhận diện if/should/were và suggest/recommend + V nguyên mẫu" },
+    { "week": 39, "stageId": "stage-4", "title": "Từ vựng sắc thái cao (750-800+)", "focus": "Phân biệt các từ gần nghĩa trong Part 5 và Part 6" },
+    { "week": 40, "stageId": "stage-4", "title": "Part 3-4 câu hỏi ngụ ý người nói", "focus": "Nghe ngữ điệu, xác định thái độ và hành động tiếp theo" },
+    { "week": 41, "stageId": "stage-4", "title": "Part 7 đoạn ba (Triple Passage)", "focus": "Chiến thuật khoanh vùng thông tin liên kết 3 tài liệu" },
+    { "week": 42, "stageId": "stage-4", "title": "Quản lý thời gian 75 phút Reading", "focus": "Chiến lược 8-10p Part 5, 8p Part 6, 55p Part 7" },
+    { "week": 43, "stageId": "stage-4", "title": "Luyện đề chuẩn #1 & Chữa sâu", "focus": "Full Test 120 phút Chủ nhật, phân loại từng câu sai" },
+    { "week": 44, "stageId": "stage-4", "title": "Luyện đề chuẩn #2 & Rà bẫy nghe", "focus": "Nghe Shadowing lại đoạn Part 3-4 dễ mất tập trung" },
+    { "week": 45, "stageId": "stage-4", "title": "Luyện đề chuẩn #3 & Tối ưu tốc độ", "focus": "Cắt thời gian do dự ở câu đã đọc quá 40 giây" },
+    { "week": 46, "stageId": "stage-4", "title": "Luyện đề chuẩn #4 & Siết Part 7", "focus": "Nâng tỷ lệ đúng ở 15 câu cuối đề Reading" },
+    { "week": 47, "stageId": "stage-4", "title": "Khóa sổ lỗi sai toàn lộ trình", "focus": "Ôn lại toàn bộ lỗi lặp nhiều lần trước kỳ thi thật" },
+    { "week": 48, "stageId": "stage-4", "title": "Về đích Chặng 4 (800+ TOEIC)", "focus": "Tổng duyệt & làm bài Thi thử cuối Chặng 4" },
+
+    { "week": 49, "stageId": "stage-5", "title": "Cấu trúc một Datasheet linh kiện", "focus": "Features, Applications, General Description, Block Diagram" },
+    { "week": 50, "stageId": "stage-5", "title": "Absolute Maximum Ratings & Nguồn", "focus": "Phân biệt giới hạn chịu đựng tối đa và điều kiện vận hành khuyến nghị" },
+    { "week": 51, "stageId": "stage-5", "title": "Electrical Characteristics & Bảng thông số", "focus": "Đọc cột Min/Typ/Max, Test Conditions, đơn vị µA/mV/dBm" },
+    { "week": 52, "stageId": "stage-5", "title": "Sơ đồ chân Pinout & Package", "focus": "Hiểu ký hiệu VCC, GND, NC, Active-Low, Pull-up/Pull-down" },
+    { "week": 53, "stageId": "stage-5", "title": "Giao thức UART & Serial Debug", "focus": "Baud rate, Parity, Stop bit, Framing error trong tài liệu kỹ thuật" },
+    { "week": 54, "stageId": "stage-5", "title": "Giao thức I2C & SPI", "focus": "Đọc Timing Diagram, clock phase/polarity, địa chỉ thiết bị" },
+    { "week": 55, "stageId": "stage-5", "title": "Tài liệu vi điều khiển (STM32/ESP32)", "focus": "Đọc Reference Manual, thanh ghi (Register) và cấu hình ngoại vi" },
+    { "week": 56, "stageId": "stage-5", "title": "Application Note & Thiết kế tham chiếu", "focus": "Tìm khuyến nghị bố trí tụ lọc nguồn (decoupling capacitor)" },
+    { "week": 57, "stageId": "stage-5", "title": "Thiết kế PCB & Layout Rules", "focus": "Từ vựng routing, trace width, ground plane, impedance matching" },
+    { "week": 58, "stageId": "stage-5", "title": "Đo kiểm với Oscilloscope & Multimeter", "focus": "Thuật ngữ ripple, overshoot, trigger, duty cycle, rise time" },
+    { "week": 59, "stageId": "stage-5", "title": "Lập trình nhúng C & RTOS", "focus": "Đọc tài liệu API, interrupt, watchdog timer, deadlock, latency" },
+    { "week": 60, "stageId": "stage-5", "title": "Tổng quan RF & Ăng-ten", "focus": "Gain, Bandwidth, VSWR, Return Loss, SNR, Attenuation (dB)" },
+    { "week": 61, "stageId": "stage-5", "title": "Mạng quang Fiber & Viễn thông", "focus": "Single-mode/Multi-mode, optical link budget, attenuation per km" },
+    { "week": 62, "stageId": "stage-5", "title": "Mạng di động 4G/5G & Giao thức mạng", "focus": "Throughput, latency, handover, beamforming, TCP/UDP" },
+    { "week": 63, "stageId": "stage-5", "title": "Hệ thống IoT (MQTT, HTTP, BLE)", "focus": "Đọc tài liệu broker, publish/subscribe, payload JSON, power budget" },
+    { "week": 64, "stageId": "stage-5", "title": "Xử lý lỗi & Debug Log bằng tiếng Anh", "focus": "Tìm giải pháp trên forum hãng, GitHub Issues, Errata Sheet" },
+    { "week": 65, "stageId": "stage-5", "title": "Viết Email kỹ thuật chuyên nghiệp", "focus": "Cấu trúc báo lỗi, xin mẫu linh kiện (sample), hỏi thông số FAE" },
+    { "week": 66, "stageId": "stage-5", "title": "Viết Báo cáo lỗi (Bug Report) & Changelog", "focus": "Steps to reproduce, Expected vs Actual behavior, Root cause" },
+    { "week": 67, "stageId": "stage-5", "title": "Viết tài liệu README & hướng dẫn sử dụng", "focus": "Mô tả sơ đồ phần cứng, cách nạp firmware và test nhanh" },
+    { "week": 68, "stageId": "stage-5", "title": "Viết CV & Portfolio Kỹ sư ĐTVT", "focus": "Dùng động từ hành động mạnh (designed, integrated, validated, reduced)" },
+    { "week": 69, "stageId": "stage-5", "title": "Thuyết trình Đồ án tốt nghiệp 2028", "focus": "Giới thiệu bài toán, kiến trúc khối, kết quả đo thực tế" },
+    { "week": 70, "stageId": "stage-5", "title": "Luyện trả lời câu hỏi khó khi bảo vệ", "focus": "Phản biện ưu/nhược điểm, chi phí BOM, hướng nâng cấp" },
+    { "week": 71, "stageId": "stage-5", "title": "Phỏng vấn xin việc Kỹ sư phần cứng / Nhúng / Viễn thông", "focus": "Luyện HR + Technical questions cùng Gia sư AI" },
+    { "week": 72, "stageId": "stage-5", "title": "Tổng duyệt tốt nghiệp & Thi thử cuối Chặng 5", "focus": "Hoàn thành đánh giá năng lực ĐTVT sẵn sàng đi làm 2028" }
   ]
 }

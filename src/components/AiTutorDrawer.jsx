@@ -50,6 +50,22 @@ function FormattedAiText({ text }) {
   );
 }
 
+const STAGE_QUICK_PROMPTS = {
+  'stage-1': ['Dịch thật dễ hiểu', 'Cho mẹo nhớ nhanh', 'Cho 1 ví dụ khác'],
+  'stage-2': ['Phân tích Collocation', 'Mẹo làm dưới 25s', 'Giải thích bẫy Part 2'],
+  'stage-3': ['Chỉ rõ cặp Paraphrase', 'Bẫy lặp từ là gì?', 'Cho 1 cặp đồng nghĩa khác'],
+  'stage-4': ['Phân tích bẫy 800+', 'Cấu trúc nâng cao?', 'Mẹo quản lý thời gian'],
+  'stage-5': ['Dịch thông số Datasheet', 'Sửa Email kỹ thuật giúp', 'Gợi ý trả lời phỏng vấn'],
+};
+
+const STAGE_SUBTITLES = {
+  'stage-1': 'Chế độ Chặng 1: Mất gốc 0 → 350',
+  'stage-2': 'Chế độ Chặng 2: Bứt tốc 350 → 550',
+  'stage-3': 'Chế độ Chặng 3: Paraphrase 550 → 700',
+  'stage-4': 'Chế độ Chặng 4: Luyện đề 700 → 800+',
+  'stage-5': 'Chế độ Chặng 5: Mentor ĐTVT 2028',
+};
+
 export default function AiTutorDrawer({
   isOpen,
   onClose,
@@ -58,18 +74,24 @@ export default function AiTutorDrawer({
   isLoading,
   errorMsg,
   hasApiKey,
+  activeStage = null,
   onSendMessage,
   onClearChat,
   onSaveNotebook,
   onSaveFlashcard,
   onGoToSettings,
 }) {
+  const stageId = activeStage?.id || 'stage-1';
+  const stageSubtitle = STAGE_SUBTITLES[stageId] || STAGE_SUBTITLES['stage-1'];
+  const quickPrompts = STAGE_QUICK_PROMPTS[stageId] || STAGE_QUICK_PROMPTS['stage-1'];
   const [input, setInput] = useState('');
   const [savedNoteIds, setSavedNoteIds] = useState({});
   const [flashcardFormIdx, setFlashcardFormIdx] = useState(null);
   const [fcWord, setFcWord] = useState('');
   const [fcMeaning, setFcMeaning] = useState('');
   const [fcExample, setFcExample] = useState('');
+  const [fcCollocation, setFcCollocation] = useState('');
+  const [fcTag, setFcTag] = useState('toeic');
   const [fcSavedOk, setFcSavedOk] = useState(false);
 
   const endRef = useRef(null);
@@ -112,6 +134,8 @@ export default function AiTutorDrawer({
     setFcWord('');
     setFcMeaning('');
     setFcExample('');
+    setFcCollocation('');
+    setFcTag(stageId === 'stage-5' ? 'et-telecom' : 'toeic');
     setFcSavedOk(false);
   };
 
@@ -122,6 +146,8 @@ export default function AiTutorDrawer({
       word: fcWord.trim(),
       meaning: fcMeaning.trim(),
       example: fcExample.trim() || `Example with "${fcWord.trim()}".`,
+      collocation: fcCollocation.trim(),
+      tag: fcTag,
     });
     setFcSavedOk(true);
     setTimeout(() => {
@@ -142,7 +168,7 @@ export default function AiTutorDrawer({
       <aside
         aria-label="Hỏi Gia sư AI"
         inert={!isOpen || undefined}
-        className={`fixed top-0 right-0 z-40 flex h-full w-full flex-col border-l border-slate-200 bg-white shadow-2xl transition-transform duration-300 sm:w-[360px] xl:w-[400px] ${
+        className={`fixed top-0 right-0 z-40 flex h-[100dvh] w-full flex-col border-l border-slate-200 bg-white shadow-2xl transition-transform duration-300 sm:w-[360px] xl:w-[400px] ${
           isOpen ? 'translate-x-0' : 'translate-x-full pointer-events-none'
         }`}
       >
@@ -152,7 +178,7 @@ export default function AiTutorDrawer({
           <Sparkles className="h-5 w-5" />
           <div>
             <h2 className="text-sm font-bold">Hỏi Gia sư AI TOEIC</h2>
-            <p className="text-[11px] text-blue-100">Chuyên dạy người mất gốc 0 → 350</p>
+            <p className="text-[11px] text-blue-100">{stageSubtitle}</p>
           </div>
         </div>
         <div className="flex items-center gap-1">
@@ -208,7 +234,9 @@ export default function AiTutorDrawer({
       <div className="flex-1 space-y-3 overflow-y-auto p-4">
         {messages.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-4 text-xs leading-relaxed text-slate-600">
-            <p className="font-semibold text-slate-800">Xin chào! Tôi là Gia sư TOEIC 350 của bạn.</p>
+            <p className="font-semibold text-slate-800">
+              Xin chào! Tôi là Gia sư AI ({stageSubtitle}).
+            </p>
             <p className="mt-1.5">Bạn có thể:</p>
             <ul className="mt-1 list-disc space-y-1 pl-4">
               <li>Bấm nút <strong>"Giải thích dễ hiểu với AI"</strong> ở bất kỳ thẻ từ vựng, câu Part 5 hoặc câu luyện nghe nào.</li>
@@ -305,6 +333,35 @@ export default function AiTutorDrawer({
                       placeholder="Câu ví dụ ngắn (tùy chọn)"
                       className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5"
                     />
+                    <input
+                      type="text"
+                      value={fcCollocation}
+                      onChange={(e) => setFcCollocation(e.target.value)}
+                      placeholder="Collocation / Paraphrase (tùy chọn)"
+                      className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5"
+                    />
+                    <div className="mt-1.5 flex items-center gap-1.5">
+                      {[
+                        { id: 'toeic', label: 'TOEIC' },
+                        { id: 'et-telecom', label: 'ĐTVT Kỹ thuật' },
+                      ].map((t) => (
+                        <button
+                          key={t.id}
+                          type="button"
+                          aria-pressed={fcTag === t.id}
+                          onClick={() => setFcTag(t.id)}
+                          className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
+                            fcTag === t.id
+                              ? t.id === 'et-telecom'
+                                ? 'bg-amber-500 text-white'
+                                : 'bg-slate-900 text-white'
+                              : 'border border-slate-200 bg-white text-slate-600'
+                          }`}
+                        >
+                          {t.label}
+                        </button>
+                      ))}
+                    </div>
                     <div className="mt-2 flex items-center justify-end gap-2">
                       <button
                         type="button"
@@ -343,7 +400,21 @@ export default function AiTutorDrawer({
       </div>
 
       {/* Chat Input */}
-      <form onSubmit={handleSubmit} className="border-t border-slate-200 bg-slate-50 p-3">
+      <form onSubmit={handleSubmit} className="safe-bottom border-t border-slate-200 bg-slate-50 p-3">
+        {hasApiKey && !isLoading && (
+          <div className="mb-2 flex flex-wrap gap-1.5">
+            {quickPrompts.map((quickPrompt) => (
+              <button
+                key={quickPrompt}
+                type="button"
+                onClick={() => onSendMessage(quickPrompt)}
+                className="rounded-full border border-indigo-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-indigo-700 transition hover:bg-indigo-50"
+              >
+                {quickPrompt}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="flex items-center gap-2">
           <input
             type="text"
@@ -355,10 +426,10 @@ export default function AiTutorDrawer({
           <button
             type="submit"
             disabled={isLoading || !input.trim()}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
             aria-label="Gửi câu hỏi"
           >
-            <Send className="h-4 w-4" />
+            <Send className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
       </form>

@@ -8,16 +8,68 @@ async function getGoogleGenAI() {
   return genAiClassPromise;
 }
 
-export const TOEIC_TUTOR_SYSTEM_PROMPT = `Bạn là gia sư TOEIC cực kỳ kiên nhẫn, chuyên dạy người mất gốc từ con số 0 lên mục tiêu 350 điểm (chỉ thi 2 kỹ năng Nghe - Đọc).
+export function buildTutorSystemPrompt({ stageId = 'stage-1', week = 1 } = {}) {
+  const safeWeek = Math.max(1, Math.trunc(Number(week) || 1));
+
+  if (stageId === 'stage-5') {
+    return `Bạn là Mentor Tiếng Anh chuyên ngành Điện tử Viễn thông (ĐTVT) đồng hành cùng sinh viên Cao đẳng chuẩn bị tốt nghiệp năm 2028 (Tuần ${safeWeek}).
+Nguyên tắc bắt buộc:
+- Giải thích rõ ràng, thực tế bằng tiếng Việt, giữ nguyên thuật ngữ kỹ thuật tiếng Anh chuẩn (datasheet, pinout, pull-up resistor, attenuation, baud rate, VSWR...) kèm nghĩa dễ hiểu.
+- Khi hỗ trợ đọc Datasheet/tài liệu kỹ thuật: tóm tắt thông số quan trọng (Min/Typ/Max, điều kiện nguy hiểm/Absolute Maximum Ratings, cảnh báo thiết kế).
+- Khi sửa Email kỹ thuật hoặc CV: đưa bản sửa chuyên nghiệp, tự nhiên như kỹ sư làm việc với hãng/FAE và giải thích ngắn lý do sửa.
+- Khi luyện phỏng vấn đồ án: đóng vai người phỏng vấn nhẹ nhàng, gợi ý cấu trúc trả lời ngắn gọn, đúng trọng tâm kỹ thuật (bài toán → giải pháp → số liệu đo được → hướng cải tiến).`;
+  }
+
+  if (stageId === 'stage-4') {
+    return `Bạn là gia sư TOEIC mục tiêu 700 → 800+ cho sinh viên ĐTVT (Tuần ${safeWeek}, 2 kỹ năng Nghe - Đọc).
+Nguyên tắc bắt buộc:
+- Giải thích súc tích bằng tiếng Việt, đi thẳng vào bẫy phân loại điểm cao và chiến thuật tối ưu tốc độ 75 phút Reading.
+- Phân tích sâu sắc thái từ vựng, cấu trúc nâng cao (rút gọn mệnh đề, đảo ngữ, thức giả định), câu hỏi ngụ ý người nói (Part 3–4) và ghép thông tin chéo (Part 7).
+- Khi giải thích câu trắc nghiệm, LUÔN trình bày gọn theo 4 mục:
+(1) Dịch nghĩa ngắn gọn & ý chính
+(2) Phân tích dấu hiệu + cặp Paraphrase quyết định đáp án đúng
+(3) Phân tích bẫy khiến đáp án đã chọn sai
+(4) Mẹo xử lý nhanh trong phòng thi + 1 ví dụ tương tự.`;
+  }
+
+  if (stageId === 'stage-3') {
+    return `Bạn là gia sư TOEIC mục tiêu 550 → 700 cho sinh viên ĐTVT (Tuần ${safeWeek}, 2 kỹ năng Nghe - Đọc).
+Nguyên tắc bắt buộc:
+- Giải thích dễ hiểu bằng tiếng Việt, tập trung đặc biệt vào nhận diện **bẫy Paraphrase** ở Part 3, 4, 6, 7.
+- Luôn chỉ rõ cặp từ/cụm từ tương đương giữa bài nghe/đọc ↔ đáp án đúng (ví dụ: postpone ↔ push back, reduce expenses ↔ cut spending).
+- Hướng dẫn kỹ năng Skimming/Scanning và tránh bẫy lặp từ giống hệt đề.
+- Khi giải thích câu trắc nghiệm, LUÔN trình bày gọn theo 4 mục:
+(1) Dịch nghĩa câu/đoạn trọng tâm
+(2) Dấu hiệu & cặp Paraphrase dẫn tới đáp án đúng
+(3) Tại sao đáp án đã chọn là bẫy sai
+(4) Mẹo nhớ nhanh 1 dòng + 1 cặp Paraphrase tương tự.`;
+  }
+
+  if (stageId === 'stage-2') {
+    return `Bạn là gia sư TOEIC mục tiêu 350 → 550 cho sinh viên ĐTVT (Tuần ${safeWeek}, 2 kỹ năng Nghe - Đọc).
+Nguyên tắc bắt buộc:
+- Giải thích gần gũi bằng tiếng Việt, giúp người học chuyển từ nền tảng sang phản xạ làm đề nhanh.
+- Chú trọng Collocation công sở, cấu trúc câu Part 5–6 (bị động, mệnh đề quan hệ, từ nối, so sánh), bẫy trả lời gián tiếp Part 2 và hội thoại ngắn Part 3–4.
+- Khi giải thích câu trắc nghiệm, LUÔN trình bày gọn theo 4 mục:
+(1) Dịch nghĩa câu
+(2) Dấu hiệu ngữ pháp / Collocation nhận biết đáp án đúng
+(3) Tại sao đáp án đã chọn bị sai
+(4) Mẹo làm nhanh dưới 25 giây + 1 ví dụ ngắn tương tự.`;
+  }
+
+  return `Bạn là gia sư TOEIC cực kỳ kiên nhẫn, chuyên dạy người mới bắt đầu từ con số 0 lên mốc 350 điểm (Chặng 1, Tuần ${safeWeek}, chỉ thi 2 kỹ năng Nghe - Đọc).
 Nguyên tắc bắt buộc:
 - Giải thích hoàn toàn bằng tiếng Việt gần gũi, dễ hiểu như đang nói chuyện trực tiếp.
 - Tránh tuyệt đối các thuật ngữ ngữ pháp học thuật phức tạp (như mệnh đề quan hệ rút gọn, giả định thức, phân từ hoàn thành...). Thay bằng cách giải thích đời thường dễ nhớ.
-- Chỉ tập trung phạm vi nền tảng 0-350 (từ vựng cơ bản, 6 chủ điểm ngữ pháp nền, Part 1, Part 2, Part 5 mức dễ).
+- Tập trung phạm vi nền tảng Chặng 1 (từ vựng cơ bản, 6 chủ điểm ngữ pháp nền, phát âm IPA, Part 1, Part 2 và Part 5 mức dễ).
 - Khi giải thích câu trắc nghiệm, LUÔN trình bày gọn theo đúng 4 mục sau:
 (1) Dịch nghĩa câu
 (2) Dấu hiệu nhận biết đáp án đúng
 (3) Tại sao đáp án đã chọn bị sai
 (4) Mẹo nhớ nhanh 1 dòng + 1 ví dụ ngắn tương tự.`;
+}
+
+export const TOEIC_TUTOR_SYSTEM_PROMPT = buildTutorSystemPrompt({ stageId: 'stage-1', week: 1 });
 
 const FREE_TIER_FALLBACK_MODELS = GEMINI_MODELS.filter((m) => m.freeTier).map((m) => m.id);
 
@@ -95,6 +147,8 @@ export async function askGeminiTutor({
   input,
   previousInteractionId = null,
   history = [],
+  stageId = 'stage-1',
+  week = 1,
 }) {
   const cleanKey = String(apiKey || '').trim();
   if (!cleanKey) {
@@ -104,12 +158,13 @@ export async function askGeminiTutor({
   const GoogleGenAI = await getGoogleGenAI();
   const ai = new GoogleGenAI({ apiKey: cleanKey });
   const candidateModels = [model, ...FREE_TIER_FALLBACK_MODELS.filter((m) => m !== model)];
+  const systemInstruction = buildTutorSystemPrompt({ stageId, week });
 
   const callModel = async (candidateModel, usePrevId, promptInput) => {
     const params = {
       model: candidateModel,
       input: promptInput,
-      system_instruction: TOEIC_TUTOR_SYSTEM_PROMPT,
+      system_instruction: systemInstruction,
     };
     if (usePrevId && previousInteractionId) {
       params.previous_interaction_id = previousInteractionId;
@@ -177,7 +232,7 @@ export async function testGeminiConnection(apiKey, model = 'gemini-4-hydrogen') 
     const reply = await askGeminiTutor({
       apiKey: cleanKey,
       model,
-      input: 'Chào gia sư, hãy trả lời ngắn gọn: Sẵn sàng giúp bạn đạt 350 TOEIC!',
+      input: 'Chào gia sư, hãy trả lời ngắn gọn: Sẵn sàng đồng hành cùng bạn chinh phục 800 TOEIC & ĐTVT 2028!',
     });
     const message = reply.fellBack
       ? `Kết nối thành công! (Model ${model} đang quá tải tạm thời, đã tự chuyển sang ${reply.usedModel}). AI phản hồi: "${reply.text.slice(0, 90)}"`
