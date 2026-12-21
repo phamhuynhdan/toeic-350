@@ -1,0 +1,26 @@
+name = "toeic-sync-worker"
+main = "src/index.js"
+compatibility_date = "2026-12-21"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+# Danh sách origin được phép gọi CORS (phân tách bằng dấu phẩy).
+# http://localhost:* và http://127.0.0.1:* luôn được cho phép sẵn để dev cục bộ.
+ALLOWED_ORIGINS = "https://phamhuynhdan.github.io"
+
+[observability]
+enabled = true
+redact_query_string = true
+
+[observability.logs]
+enabled = true
+head_sampling_rate = 1
+
+[observability.traces]
+enabled = true
+head_sampling_rate = 0.1
+
+[[d1_databases]]
+binding = "DB"
+database_name = "toeic-sync-db"
+database_id = "6623e40f-b377-4ffd-8524-d4cacc6c2ff6"

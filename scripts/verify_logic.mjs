@@ -38,6 +38,22 @@ import {
   setBusyDayMode,
   toggleEveningMicroStep,
 } from '../src/utils/storage.js';
+import {
+  buildSyncShareUrl,
+  decideSyncAction,
+  extractSyncConfigFromHash,
+  fetchRemoteProgress,
+  isEffectivelyEmptyState,
+  mergeRemoteIntoLocal,
+  normalizeSyncApiUrl,
+  pushRemoteProgress,
+  serializeSyncState,
+  stripVolatileFieldsForSync,
+} from '../src/utils/cloudSync.js';
+import syncWorker, {
+  authenticateSyncCode,
+  resolveCorsOrigin,
+} from '../sync-worker/src/index.js';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8'));
@@ -363,6 +379,395 @@ try {
   assert.equal(r5.passed, true);
 } finally {
   fs.rmSync(tmpDir, { recursive: true, force: true });
+}
+
+// 8. Verify Cloudflare Workers + D1 Cloud Sync logic & end-to-end Worker handler
+{
+  // Worker URL normalization
+  assert.equal(
+    normalizeSyncApiUrl('https://toeic-sync-worker.demo.workers.dev/'),
+    'https://toeic-sync-worker.demo.workers.dev'
+  );
+  assert.equal(
+    normalizeSyncApiUrl('https://toeic-sync-worker.demo.workers.dev/sync/'),
+    'https://toeic-sync-worker.demo.workers.dev'
+  );
+  assert.equal(normalizeSyncApiUrl('http://localhost:8787/health'), 'http://localhost:8787');
+  assert.equal(normalizeSyncApiUrl('javascript:alert(1)'), '');
+  assert.equal(normalizeSyncApiUrl('not-a-url'), '');
+
+  // Hash parsing (#sync=...) stays independent from Gemini #key= share link
+  assert.equal(extractSyncConfigFromHash('#key=AIzaTest&model=gemini-4-hydrogen'), null);
+  assert.deepEqual(extractSyncConfigFromHash('#sync=code_user_1'), { syncCode: 'code_user_1' });
+  assert.deepEqual(
+    extractSyncConfigFromHash('#sync=code_user_1&api=https%3A%2F%2Ftoeic-sync.workers.dev%2F'),
+    { syncCode: 'code_user_1', apiUrl: 'https://toeic-sync.workers.dev' }
+  );
+  const shareUrl = buildSyncShareUrl(
+    'code_user_1',
+    'https://toeic-sync.workers.dev/',
+    'https://phamhuynhdan.github.io/toeic-350/'
+  );
+  assert.match(shareUrl, /^https:\/\/phamhuynhdan\.github\.io\/toeic-350\/#sync=code_user_1/);
+  assert.deepEqual(extractSyncConfigFromHash(new URL(shareUrl).hash), {
+    syncCode: 'code_user_1',
+    apiUrl: 'https://toeic-sync.workers.dev',
+  });
+
+  // Empty state detection
+  const emptyState = getDefaultState();
+  assert.equal(isEffectivelyEmptyState(emptyState), true);
+  assert.equal(
+    isEffectivelyEmptyState({ ...emptyState, settings: { ...emptyState.settings, geminiApiKey: 'AIzaOnlyKey' } }),
+    true
+  );
+  const studiedState = recordStudyActivity(emptyState, 'vocab', 5);
+  assert.equal(isEffectivelyEmptyState(studiedState), false);
+
+  // Strip local-only notification timestamps from sync payload & digest
+  const withNotified = {
+    ...studiedState,
+    reminder: {
+      ...studiedState.reminder,
+      lastNotifiedDate: '2026-12-21',
+      lastNotifiedMorning: '2026-12-21',
+      lastNotifiedEvening: '2026-12-21',
+    },
+  };
+  const stripped = stripVolatileFieldsForSync(withNotified);
+  assert.equal('lastNotifiedDate' in stripped.reminder, false);
+  assert.equal(serializeSyncState(withNotified), serializeSyncState(studiedState));
+  assert.equal('syncCode' in stripped.settings, false);
+
+  // Merge remote preserves local lastNotified* & local Gemini key if remote has none
+  const merged = mergeRemoteIntoLocal(
+    { ...studiedState, settings: { ...studiedState.settings, geminiApiKey: '' } },
+    {
+      ...emptyState,
+      reminder: { ...emptyState.reminder, lastNotifiedMorning: '2026-12-21' },
+      settings: { ...emptyState.settings, geminiApiKey: 'AIzaLocalKey' },
+    },
+    '2026-12-21'
+  );
+  assert.equal(merged.reminder.lastNotifiedMorning, '2026-12-21');
+  assert.equal(merged.settings.geminiApiKey, 'AIzaLocalKey');
+
+  // decideSyncAction matrix (version + updatedAt)
+  const remoteStudied = { ok: true, empty: false, version: 1, updatedAt: 2000, state: studiedState };
+  const studiedMore = { ...studiedState, currentWeek: 3 };
+  const remoteStudiedMore = { ok: true, empty: false, version: 2, updatedAt: 3000, state: studiedMore };
+
+  assert.equal(
+    decideSyncAction({
+      localState: studiedState,
+      localDirty: true,
+      lastSyncedVersion: 0,
+      lastSyncedRemoteUpdatedAt: 0,
+      remote: { ok: true, empty: true, version: 0, updatedAt: 0, state: null },
+    }).action,
+    'push'
+  );
+  // Fresh phone pulls immediately
+  assert.equal(
+    decideSyncAction({
+      localState: emptyState,
+      localDirty: false,
+      lastSyncedVersion: 0,
+      lastSyncedRemoteUpdatedAt: 0,
+      remote: remoteStudied,
+    }).action,
+    'pull'
+  );
+  // Deliberate reset on previously-synced device pushes instead of pulling back
+  assert.equal(
+    decideSyncAction({
+      localState: emptyState,
+      localDirty: true,
+      lastSyncedVersion: 1,
+      lastSyncedRemoteUpdatedAt: 2000,
+      remote: remoteStudied,
+    }).action,
+    'push'
+  );
+  // Identical state (e.g. after keepalive/fetchLater succeeded on close) is a clean noop
+  assert.equal(
+    decideSyncAction({
+      localState: studiedState,
+      localDirty: true,
+      lastSyncedVersion: 0,
+      lastSyncedRemoteUpdatedAt: 1000,
+      remote: remoteStudied,
+    }).action,
+    'noop'
+  );
+  // Clean device pulls when remote version advanced
+  assert.equal(
+    decideSyncAction({
+      localState: studiedState,
+      localDirty: false,
+      lastSyncedVersion: 1,
+      lastSyncedRemoteUpdatedAt: 2000,
+      remote: remoteStudiedMore,
+    }).action,
+    'pull'
+  );
+  // Local dirty while remote version unchanged pushes
+  assert.equal(
+    decideSyncAction({
+      localState: studiedMore,
+      localDirty: true,
+      lastSyncedVersion: 1,
+      lastSyncedRemoteUpdatedAt: 2000,
+      remote: remoteStudied,
+    }).action,
+    'push'
+  );
+  // Both changed triggers conflict protection
+  assert.equal(
+    decideSyncAction({
+      localState: { ...studiedState, currentWeek: 5 },
+      localDirty: true,
+      lastSyncedVersion: 1,
+      lastSyncedRemoteUpdatedAt: 2000,
+      remote: remoteStudiedMore,
+    }).action,
+    'conflict'
+  );
+
+  // Worker CORS & constant-time auth checks
+  assert.equal(resolveCorsOrigin('https://phamhuynhdan.github.io', 'https://phamhuynhdan.github.io').allowed, true);
+  assert.equal(resolveCorsOrigin('http://localhost:5173', 'https://phamhuynhdan.github.io').allowed, true);
+  assert.equal(resolveCorsOrigin('http://127.0.0.1:4173', 'https://phamhuynhdan.github.io').allowed, true);
+  assert.equal(resolveCorsOrigin('https://evil.example', 'https://phamhuynhdan.github.io').allowed, false);
+
+  // In-memory D1 mock matching sync-worker SQL queries
+  const createMockD1 = () => {
+    const rows = new Map();
+    return {
+      prepare(sql) {
+        const normalizedSql = sql.replace(/\s+/g, ' ').trim();
+        let params = [];
+        const stmt = {
+          bind(...args) {
+            params = args;
+            return stmt;
+          },
+          async first() {
+            if (normalizedSql.startsWith('SELECT user_id, data, version, updated_at FROM user_progress')) {
+              const row = rows.get(params[0]);
+              return row ? { ...row } : null;
+            }
+            throw new Error(`Unexpected first() SQL: ${normalizedSql}`);
+          },
+          async run() {
+            if (normalizedSql.startsWith('INSERT OR IGNORE INTO user_progress')) {
+              const [userId, data, updatedAt] = params;
+              if (rows.has(userId)) return { success: true, meta: { changes: 0 } };
+              rows.set(userId, { user_id: userId, data, version: 1, updated_at: updatedAt });
+              return { success: true, meta: { changes: 1 } };
+            }
+            if (normalizedSql.includes('ON CONFLICT(user_id) DO UPDATE')) {
+              const [userId, data, updatedAt] = params;
+              const existing = rows.get(userId);
+              if (!existing) {
+                rows.set(userId, { user_id: userId, data, version: 1, updated_at: updatedAt });
+              } else {
+                rows.set(userId, {
+                  user_id: userId,
+                  data,
+                  version: existing.version + 1,
+                  updated_at: Math.max(updatedAt, existing.updated_at + 1),
+                });
+              }
+              return { success: true, meta: { changes: 1 } };
+            }
+            if (normalizedSql.startsWith('UPDATE user_progress') && normalizedSql.includes('AND version = ?4')) {
+              const [data, updatedAt, userId, expectedVersion] = params;
+              const existing = rows.get(userId);
+              if (!existing || existing.version !== expectedVersion) {
+                return { success: true, meta: { changes: 0 } };
+              }
+              rows.set(userId, {
+                user_id: userId,
+                data,
+                version: existing.version + 1,
+                updated_at: Math.max(updatedAt, existing.updated_at + 1),
+              });
+              return { success: true, meta: { changes: 1 } };
+            }
+            if (normalizedSql.startsWith('UPDATE user_progress') && normalizedSql.includes('AND updated_at <= ?4')) {
+              const [data, updatedAt, userId, expectedUpdatedAt] = params;
+              const existing = rows.get(userId);
+              if (!existing || existing.updated_at > expectedUpdatedAt) {
+                return { success: true, meta: { changes: 0 } };
+              }
+              rows.set(userId, {
+                user_id: userId,
+                data,
+                version: existing.version + 1,
+                updated_at: Math.max(updatedAt, existing.updated_at + 1),
+              });
+              return { success: true, meta: { changes: 1 } };
+            }
+            throw new Error(`Unexpected run() SQL: ${normalizedSql}`);
+          },
+        };
+        return stmt;
+      },
+    };
+  };
+
+  const workerEnv = {
+    DB: createMockD1(),
+    ALLOWED_ORIGINS: 'https://phamhuynhdan.github.io',
+    SYNC_CODE_USER1: 'secret-code-dan-001',
+    SYNC_CODE_USER2: 'secret-code-friend-002',
+  };
+
+  assert.equal(await authenticateSyncCode('secret-code-dan-001', workerEnv), 'user1');
+  assert.equal(await authenticateSyncCode('secret-code-friend-002', workerEnv), 'user2');
+  assert.equal(await authenticateSyncCode('wrong-code', workerEnv), null);
+
+  // End-to-end fetch adapter wired directly into sync-worker/src/index.js
+  const workerApiUrl = 'https://toeic-sync-worker.example.workers.dev';
+  let lastFetchInit = null;
+  const workerFetch = async (url, init = {}) => {
+    lastFetchInit = init;
+    const headers = new Headers(init.headers || {});
+    headers.set('Origin', 'https://phamhuynhdan.github.io');
+    const req = new Request(url, { ...init, headers });
+    return syncWorker.fetch(req, workerEnv);
+  };
+
+  // Health & CORS preflight & blocked origin
+  const healthRes = await syncWorker.fetch(
+    new Request(`${workerApiUrl}/health`, { headers: { Origin: 'http://localhost:5173' } }),
+    workerEnv
+  );
+  assert.equal(healthRes.status, 200);
+  assert.equal(healthRes.headers.get('Access-Control-Allow-Origin'), 'http://localhost:5173');
+
+  const preflightRes = await syncWorker.fetch(
+    new Request(`${workerApiUrl}/sync`, {
+      method: 'OPTIONS',
+      headers: { Origin: 'https://phamhuynhdan.github.io' },
+    }),
+    workerEnv
+  );
+  assert.equal(preflightRes.status, 204);
+  assert.equal(preflightRes.headers.get('Access-Control-Allow-Origin'), 'https://phamhuynhdan.github.io');
+
+  const blockedRes = await syncWorker.fetch(
+    new Request(`${workerApiUrl}/sync`, {
+      method: 'GET',
+      headers: { Origin: 'https://evil.example', Authorization: 'Bearer secret-code-dan-001' },
+    }),
+    workerEnv
+  );
+  assert.equal(blockedRes.status, 403);
+
+  // Wrong sync code -> 401
+  const err401 = await fetchRemoteProgress(workerApiUrl, 'invalid-code', workerFetch);
+  assert.equal(err401.ok, false);
+  assert.equal(err401.status, 401);
+
+  // User 1 initial GET -> empty
+  const u1Init = await fetchRemoteProgress(workerApiUrl, workerEnv.SYNC_CODE_USER1, workerFetch);
+  assert.equal(u1Init.ok, true);
+  assert.equal(u1Init.empty, true);
+  assert.equal(u1Init.userId, 'user1');
+  assert.equal(u1Init.version, 0);
+
+  // User 1 first PUT -> version 1
+  const u1Push1 = await pushRemoteProgress(
+    workerApiUrl,
+    workerEnv.SYNC_CODE_USER1,
+    studiedState,
+    { expectedVersion: 0 },
+    workerFetch
+  );
+  assert.equal(u1Push1.ok, true);
+  assert.equal(u1Push1.userId, 'user1');
+  assert.equal(u1Push1.version, 1);
+
+  // User 2 stays completely isolated (still empty!)
+  const u2Init = await fetchRemoteProgress(workerApiUrl, workerEnv.SYNC_CODE_USER2, workerFetch);
+  assert.equal(u2Init.ok, true);
+  assert.equal(u2Init.empty, true);
+  assert.equal(u2Init.userId, 'user2');
+
+  // User 1 phone updates to v2 using keepalive POST
+  const u1Push2 = await pushRemoteProgress(
+    workerApiUrl,
+    workerEnv.SYNC_CODE_USER1,
+    studiedMore,
+    { expectedVersion: 1, allowKeepalive: true },
+    workerFetch
+  );
+  assert.equal(u1Push2.ok, true);
+  assert.equal(u1Push2.version, 2);
+  assert.equal(lastFetchInit.method, 'POST');
+  assert.equal(lastFetchInit.keepalive, true);
+
+  // Stale laptop (still on v1) tries to push -> rejected with 409 Conflict + latest v2 snapshot
+  const stalePush = await pushRemoteProgress(
+    workerApiUrl,
+    workerEnv.SYNC_CODE_USER1,
+    { ...studiedState, currentWeek: 9 },
+    { expectedVersion: 1 },
+    workerFetch
+  );
+  assert.equal(stalePush.ok, false);
+  assert.equal(stalePush.conflict, true);
+  assert.equal(stalePush.status, 409);
+  assert.equal(stalePush.remote.version, 2);
+  assert.equal(stalePush.remote.state.currentWeek, 3);
+
+  // Forced push resolves conflict and advances to v3
+  const forcedPush = await pushRemoteProgress(
+    workerApiUrl,
+    workerEnv.SYNC_CODE_USER1,
+    { ...studiedState, currentWeek: 9 },
+    { force: true },
+    workerFetch
+  );
+  assert.equal(forcedPush.ok, true);
+  assert.equal(forcedPush.version, 3);
+
+  const u1Final = await fetchRemoteProgress(workerApiUrl, workerEnv.SYNC_CODE_USER1, workerFetch);
+  assert.equal(u1Final.ok, true);
+  assert.equal(u1Final.version, 3);
+  assert.equal(u1Final.state.currentWeek, 9);
+
+  // Invalid payload rejected with 400; oversized payload rejected with 413
+  const badBodyRes = await syncWorker.fetch(
+    new Request(`${workerApiUrl}/sync`, {
+      method: 'PUT',
+      headers: {
+        Origin: 'https://phamhuynhdan.github.io',
+        Authorization: `Bearer ${workerEnv.SYNC_CODE_USER1}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ data: { foo: 'bar' }, expectedVersion: 3 }),
+    }),
+    workerEnv
+  );
+  assert.equal(badBodyRes.status, 400);
+
+  const bigBodyRes = await syncWorker.fetch(
+    new Request(`${workerApiUrl}/sync`, {
+      method: 'PUT',
+      headers: {
+        Origin: 'https://phamhuynhdan.github.io',
+        Authorization: `Bearer ${workerEnv.SYNC_CODE_USER1}`,
+        'Content-Type': 'application/json',
+        'Content-Length': String(1024 * 1024),
+      },
+      body: JSON.stringify({ data: studiedState }),
+    }),
+    workerEnv
+  );
+  assert.equal(bigBodyRes.status, 413);
 }
 
 console.log('ALL VERIFICATION CHECKS PASSED');

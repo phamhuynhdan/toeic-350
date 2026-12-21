@@ -13,6 +13,8 @@ import {
   Flame,
   Volume2,
   VolumeX,
+  Cloud,
+  RefreshCw,
 } from 'lucide-react';
 import vocabSeed from './data/vocab.json';
 import grammarSeed from './data/grammar.json';
@@ -31,6 +33,24 @@ import {
   setBusyDayMode,
   toggleEveningMicroStep,
 } from './utils/storage';
+import {
+  clearSyncConfig,
+  decideSyncAction,
+  extractSyncConfigFromHash,
+  fetchRemoteProgress,
+  formatSyncDateTime,
+  formatSyncTime,
+  getDefaultSyncConfig,
+  getEffectiveSyncApiUrl,
+  isEffectivelyEmptyState,
+  loadSyncConfig,
+  mergeRemoteIntoLocal,
+  normalizeSyncApiUrl,
+  pushRemoteProgress,
+  saveSyncConfig,
+  scheduleDeferredPush,
+  serializeSyncState,
+} from './utils/cloudSync';
 import { applyRewardEvent, getLevelInfo } from './utils/gamification';
 import { rateCard } from './utils/srs';
 import {
@@ -70,6 +90,17 @@ export default function App() {
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState('');
   const [shareKeyNotice, setShareKeyNotice] = useState(false);
+  const [syncShareNotice, setSyncShareNotice] = useState('');
+  const [syncConfig, setSyncConfig] = useState(() => loadSyncConfig());
+  const [syncStatus, setSyncStatus] = useState(() => {
+    const initial = loadSyncConfig();
+    if (!initial.enabled) return { phase: 'off', message: '', conflict: null };
+    return {
+      phase: 'idle',
+      message: initial.lastSyncedAt ? `Đã đồng bộ lúc ${formatSyncTime(initial.lastSyncedAt)}` : 'Sẵn sàng đồng bộ',
+      conflict: null,
+    };
+  });
   const [storageWarning, setStorageWarning] = useState(false);
   const [sessionAudioUrls, setSessionAudioUrls] = useState({});
   const [confettiKey, setConfettiKey] = useState(0);
@@ -78,11 +109,345 @@ export default function App() {
   const mainAreaRef = useRef(null);
   const appStateRef = useRef(appState);
   appStateRef.current = appState;
+  const syncConfigRef = useRef(syncConfig);
+  syncConfigRef.current = syncConfig;
+  const syncInFlightRef = useRef(false);
+  const syncMountedRef = useRef(false);
+  const isApplyingRemoteRef = useRef(false);
+  const hasInitialPullCompletedRef = useRef(false);
+  const syncDebounceTimerRef = useRef(null);
+  const fetchLaterControllerRef = useRef(null);
+  const lastAutoPullAtRef = useRef(0);
+  const syncConflictRef = useRef(null);
+  const pendingFlushStateRef = useRef(null);
+  const runSyncRef = useRef(null);
   const aiRequestIdRef = useRef(0);
   const msgSeqRef = useRef(0);
   const toastSeqRef = useRef(0);
   const sessionAudioUrlsRef = useRef({});
   sessionAudioUrlsRef.current = sessionAudioUrls;
+
+  const persistSyncConfig = (nextCfg) => {
+    syncConfigRef.current = nextCfg;
+    saveSyncConfig(nextCfg);
+    setSyncConfig(nextCfg);
+  };
+
+  const abortDeferredPush = () => {
+    if (fetchLaterControllerRef.current) {
+      fetchLaterControllerRef.current.abort();
+      fetchLaterControllerRef.current = null;
+    }
+  };
+
+  const cancelPendingSyncTimer = () => {
+    if (syncDebounceTimerRef.current) {
+      clearTimeout(syncDebounceTimerRef.current);
+      syncDebounceTimerRef.current = null;
+    }
+    pendingFlushStateRef.current = null;
+    abortDeferredPush();
+  };
+
+  const applyRemoteSnapshot = (remote, baseCfg) => {
+    const merged = mergeRemoteIntoLocal(remote.state, appStateRef.current, getTodayKey());
+    const digest = serializeSyncState(merged);
+    const now = Date.now();
+    isApplyingRemoteRef.current = true;
+    appStateRef.current = merged;
+    setAppState(merged);
+    syncConflictRef.current = null;
+    cancelPendingSyncTimer();
+    persistSyncConfig({
+      ...baseCfg,
+      enabled: true,
+      userId: remote.userId || baseCfg.userId || '',
+      lastSyncedAt: now,
+      lastSyncedVersion: Number(remote.version) || 0,
+      lastSyncedRemoteUpdatedAt: Number(remote.updatedAt) || now,
+      lastSyncedDigest: digest,
+      localUpdatedAt: Number(remote.updatedAt) || now,
+    });
+    hasInitialPullCompletedRef.current = true;
+    lastAutoPullAtRef.current = now;
+    setSyncStatus({
+      phase: 'synced',
+      message: `Đã đồng bộ từ đám mây lúc ${formatSyncTime(now)}`,
+      conflict: null,
+    });
+    return merged;
+  };
+
+  const setConflictState = (remote, baseCfg) => {
+    const conflict = {
+      remoteState: remote.state,
+      remoteVersion: Number(remote.version) || 0,
+      remoteUpdatedAt: Number(remote.updatedAt) || 0,
+      remoteUserId: remote.userId || baseCfg.userId || '',
+      localUpdatedAt: baseCfg.localUpdatedAt || Date.now(),
+    };
+    syncConflictRef.current = conflict;
+    hasInitialPullCompletedRef.current = true;
+    cancelPendingSyncTimer();
+    setSyncStatus({
+      phase: 'conflict',
+      message: 'Phát hiện dữ liệu khác trên thiết bị kia. Chọn bản bạn muốn giữ.',
+      conflict,
+    });
+  };
+
+  const runCloudSync = async ({
+    configOverride = null,
+    mode = 'auto',
+    forceMode = null,
+    stateOverride = null,
+  } = {}) => {
+    const baseCfg = configOverride || syncConfigRef.current;
+    const apiUrl = getEffectiveSyncApiUrl(baseCfg);
+    const syncCode = String(baseCfg.syncCode || '').trim();
+
+    if (!apiUrl) {
+      return { ok: false, error: 'Vui lòng nhập địa chỉ Cloudflare Worker (URL) trước.' };
+    }
+    if (!syncCode) {
+      return { ok: false, error: 'Vui lòng nhập Mã đồng bộ (Sync Code) trước.' };
+    }
+    if (syncInFlightRef.current) {
+      return { ok: false, busy: true, error: 'Đang đồng bộ, vui lòng chờ một chút.' };
+    }
+
+    syncInFlightRef.current = true;
+    cancelPendingSyncTimer();
+    setSyncStatus((prev) => ({ ...prev, phase: 'syncing', message: 'Đang đồng bộ với Cloudflare D1...' }));
+
+    try {
+      const cfg = { ...baseCfg, apiUrl, syncCode };
+      const targetState = stateOverride || appStateRef.current;
+      const localDigest = serializeSyncState(targetState);
+
+      const handlePushSuccess = (pushed, label = 'Đã đồng bộ lên đám mây') => {
+        const now = Date.now();
+        persistSyncConfig({
+          ...cfg,
+          enabled: true,
+          userId: pushed.userId || cfg.userId || '',
+          lastSyncedAt: now,
+          lastSyncedVersion: pushed.version,
+          lastSyncedRemoteUpdatedAt: pushed.updatedAt,
+          lastSyncedDigest: localDigest,
+          localUpdatedAt: pushed.updatedAt,
+        });
+        syncConflictRef.current = null;
+        hasInitialPullCompletedRef.current = true;
+        lastAutoPullAtRef.current = now;
+        setSyncStatus({
+          phase: 'synced',
+          message: `${label} lúc ${formatSyncTime(now)}`,
+          conflict: null,
+        });
+        return { ok: true, action: 'push', userId: pushed.userId || cfg.userId || '', version: pushed.version };
+      };
+
+      const handlePushConflict = (pushed) => {
+        const remote = pushed.remote;
+        if (remote?.state && serializeSyncState(remote.state) === localDigest) {
+          const now = Date.now();
+          persistSyncConfig({
+            ...cfg,
+            enabled: true,
+            userId: remote.userId || cfg.userId || '',
+            lastSyncedAt: now,
+            lastSyncedVersion: remote.version,
+            lastSyncedRemoteUpdatedAt: remote.updatedAt,
+            lastSyncedDigest: localDigest,
+            localUpdatedAt: remote.updatedAt,
+          });
+          syncConflictRef.current = null;
+          hasInitialPullCompletedRef.current = true;
+          lastAutoPullAtRef.current = now;
+          setSyncStatus({
+            phase: 'synced',
+            message: `Đã mới nhất (${formatSyncTime(now)})`,
+            conflict: null,
+          });
+          return { ok: true, action: 'noop', userId: remote.userId || cfg.userId || '' };
+        }
+        if (remote?.state) {
+          if (configOverride) {
+            persistSyncConfig({ ...cfg, enabled: true, userId: remote.userId || cfg.userId || '' });
+          }
+          setConflictState(remote, cfg);
+          return { ok: true, action: 'conflict', userId: remote.userId || cfg.userId || '' };
+        }
+        setSyncStatus({ phase: 'error', message: pushed.error, conflict: null });
+        return pushed;
+      };
+
+      if (forceMode === 'push') {
+        const pushed = await pushRemoteProgress(apiUrl, syncCode, targetState, { force: true });
+        if (!pushed.ok) {
+          setSyncStatus({ phase: 'error', message: pushed.error, conflict: null });
+          return pushed;
+        }
+        return handlePushSuccess(pushed, 'Đã đẩy lên đám mây');
+      }
+
+      // Đẩy trực tiếp kèm kiểm tra expectedVersion (1 request duy nhất cho auto-push sau khi học)
+      if (!forceMode && mode === 'push') {
+        const pushed = await pushRemoteProgress(apiUrl, syncCode, targetState, {
+          expectedVersion: cfg.lastSyncedVersion || 0,
+          expectedUpdatedAt: cfg.lastSyncedRemoteUpdatedAt || 0,
+          force: false,
+        });
+        if (pushed.ok) {
+          return handlePushSuccess(pushed);
+        }
+        if (pushed.conflict) {
+          return handlePushConflict(pushed);
+        }
+        setSyncStatus({ phase: 'error', message: pushed.error, conflict: syncConflictRef.current });
+        return pushed;
+      }
+
+      const remote = await fetchRemoteProgress(apiUrl, syncCode);
+      if (!remote.ok) {
+        setSyncStatus({ phase: 'error', message: remote.error, conflict: syncConflictRef.current });
+        return remote;
+      }
+
+      const cfgWithUser = { ...cfg, userId: remote.userId || cfg.userId || '' };
+
+      if (forceMode === 'pull') {
+        if (remote.empty || !remote.state) {
+          const errMsg = 'Đám mây hiện chưa có dữ liệu để kéo về.';
+          setSyncStatus({ phase: 'error', message: errMsg, conflict: null });
+          return { ok: false, error: errMsg };
+        }
+        applyRemoteSnapshot(remote, cfgWithUser);
+        return { ok: true, action: 'pull', userId: cfgWithUser.userId, version: remote.version };
+      }
+
+      const localDirty = cfgWithUser.lastSyncedDigest
+        ? localDigest !== cfgWithUser.lastSyncedDigest
+        : !isEffectivelyEmptyState(targetState);
+
+      const decision = decideSyncAction({
+        localState: targetState,
+        localDirty,
+        lastSyncedVersion: cfgWithUser.lastSyncedVersion || 0,
+        lastSyncedRemoteUpdatedAt: cfgWithUser.lastSyncedRemoteUpdatedAt || 0,
+        remote,
+      });
+
+      if (decision.action === 'pull') {
+        applyRemoteSnapshot(remote, cfgWithUser);
+        return { ok: true, action: 'pull', userId: cfgWithUser.userId, version: remote.version };
+      }
+
+      if (decision.action === 'push') {
+        const pushed = await pushRemoteProgress(apiUrl, syncCode, targetState, {
+          expectedVersion: remote.version || 0,
+          expectedUpdatedAt: remote.updatedAt || 0,
+          force: false,
+        });
+        if (pushed.ok) {
+          return handlePushSuccess(pushed);
+        }
+        if (pushed.conflict) {
+          return handlePushConflict(pushed);
+        }
+        setSyncStatus({ phase: 'error', message: pushed.error, conflict: null });
+        return pushed;
+      }
+
+      if (decision.action === 'conflict') {
+        if (configOverride) {
+          persistSyncConfig({ ...cfgWithUser, enabled: true });
+        }
+        setConflictState(remote, cfgWithUser);
+        return { ok: true, action: 'conflict', userId: cfgWithUser.userId };
+      }
+
+      const now = Date.now();
+      persistSyncConfig({
+        ...cfgWithUser,
+        enabled: true,
+        lastSyncedAt: now,
+        lastSyncedVersion: remote.version || cfgWithUser.lastSyncedVersion || 0,
+        lastSyncedRemoteUpdatedAt: remote.updatedAt || cfgWithUser.lastSyncedRemoteUpdatedAt || 0,
+        lastSyncedDigest: localDigest,
+        localUpdatedAt: cfgWithUser.localUpdatedAt || remote.updatedAt || now,
+      });
+      syncConflictRef.current = null;
+      hasInitialPullCompletedRef.current = true;
+      lastAutoPullAtRef.current = now;
+      setSyncStatus({
+        phase: 'synced',
+        message: `Đã mới nhất (${formatSyncTime(now)})`,
+        conflict: null,
+      });
+      return { ok: true, action: 'noop', userId: cfgWithUser.userId };
+    } finally {
+      syncInFlightRef.current = false;
+    }
+  };
+  runSyncRef.current = runCloudSync;
+
+  const handleSaveSyncDraft = ({ apiUrl, syncCode }) => {
+    const prev = syncConfigRef.current;
+    const cleanApi = normalizeSyncApiUrl(apiUrl) || getEffectiveSyncApiUrl(prev);
+    const cleanCode = String(syncCode || '').trim();
+    const isSameTarget = Boolean(
+      cleanApi && cleanCode && cleanApi === getEffectiveSyncApiUrl(prev) && cleanCode === prev.syncCode
+    );
+    const nextCfg = {
+      ...getDefaultSyncConfig(),
+      enabled: Boolean(cleanApi && cleanCode),
+      apiUrl: cleanApi,
+      syncCode: cleanCode,
+      userId: isSameTarget ? prev.userId : '',
+      lastSyncedAt: isSameTarget ? prev.lastSyncedAt : 0,
+      lastSyncedVersion: isSameTarget ? prev.lastSyncedVersion : 0,
+      lastSyncedRemoteUpdatedAt: isSameTarget ? prev.lastSyncedRemoteUpdatedAt : 0,
+      lastSyncedDigest: isSameTarget ? prev.lastSyncedDigest : '',
+      localUpdatedAt: prev.localUpdatedAt || Date.now(),
+    };
+    persistSyncConfig(nextCfg);
+    return nextCfg;
+  };
+
+  const handleConnectCloudSync = async ({ apiUrl, syncCode }) => {
+    const nextCfg = handleSaveSyncDraft({ apiUrl, syncCode });
+    return runCloudSync({ configOverride: nextCfg, mode: 'auto' });
+  };
+
+  const handleDisconnectCloudSync = () => {
+    cancelPendingSyncTimer();
+    syncConflictRef.current = null;
+    hasInitialPullCompletedRef.current = false;
+    const cleared = clearSyncConfig();
+    syncConfigRef.current = cleared;
+    setSyncConfig(cleared);
+    setSyncStatus({ phase: 'off', message: '', conflict: null });
+  };
+
+  const handleResolveSyncConflict = (choice) => {
+    if (choice === 'pull' && syncConflictRef.current?.remoteState) {
+      applyRemoteSnapshot(
+        {
+          state: syncConflictRef.current.remoteState,
+          version: syncConflictRef.current.remoteVersion,
+          updatedAt: syncConflictRef.current.remoteUpdatedAt,
+          userId: syncConflictRef.current.remoteUserId,
+        },
+        syncConfigRef.current
+      );
+      return;
+    }
+    if (choice === 'push') {
+      runCloudSync({ forceMode: 'push' });
+    }
+  };
 
   useEffect(() => {
     const ok = saveState(appState);
@@ -104,26 +469,80 @@ export default function App() {
     };
   }, []);
 
-  // Auto-import Gemini API Key from private share hash (#key=...&model=...)
+  // Auto-import Gemini API Key (#key=...) and/or Cloudflare Sync setup (#sync=...)
   useEffect(() => {
-    const applyHashKey = () => {
-      const patch = extractShareSettingsFromHash(window.location.hash);
-      if (!patch) return;
-      setAppState((prev) => ({
-        ...prev,
-        settings: { ...prev.settings, ...patch },
-      }));
+    const applyHashParams = () => {
+      const hash = window.location.hash;
+      const keyPatch = extractShareSettingsFromHash(hash);
+      const syncPatch = extractSyncConfigFromHash(hash);
+      if (!keyPatch && !syncPatch) return;
+
+      if (keyPatch) {
+        setAppState((prev) => ({
+          ...prev,
+          settings: { ...prev.settings, ...keyPatch },
+        }));
+        setShareKeyNotice(true);
+      }
+
       window.history.replaceState(
         null,
         '',
         window.location.pathname + window.location.search
       );
-      setShareKeyNotice(true);
+
+      if (syncPatch) {
+        const prev = syncConfigRef.current;
+        const resolvedApiUrl = syncPatch.apiUrl || getEffectiveSyncApiUrl(prev);
+        const isSameTarget = Boolean(
+          resolvedApiUrl &&
+            resolvedApiUrl === getEffectiveSyncApiUrl(prev) &&
+            syncPatch.syncCode === prev.syncCode
+        );
+        const nextCfg = {
+          ...getDefaultSyncConfig(),
+          enabled: Boolean(resolvedApiUrl && syncPatch.syncCode),
+          apiUrl: resolvedApiUrl,
+          syncCode: syncPatch.syncCode,
+          userId: isSameTarget ? prev.userId : '',
+          lastSyncedAt: isSameTarget ? prev.lastSyncedAt : 0,
+          lastSyncedVersion: isSameTarget ? prev.lastSyncedVersion : 0,
+          lastSyncedRemoteUpdatedAt: isSameTarget ? prev.lastSyncedRemoteUpdatedAt : 0,
+          lastSyncedDigest: isSameTarget ? prev.lastSyncedDigest : '',
+          localUpdatedAt: prev.localUpdatedAt || 0,
+        };
+        persistSyncConfig(nextCfg);
+
+        if (!resolvedApiUrl) {
+          setSyncShareNotice(
+            'Đã lưu Mã đồng bộ từ link! Hãy vào mục Cài đặt nhập địa chỉ Cloudflare Worker để bắt đầu đồng bộ.'
+          );
+          return;
+        }
+
+        setSyncShareNotice('Đã nhận Mã đồng bộ Cloudflare! Đang kết nối và tải tiến độ mới nhất...');
+        runSyncRef.current?.({
+          configOverride: nextCfg,
+          mode: 'auto',
+        }).then((res) => {
+          if (res?.ok) {
+            setSyncShareNotice(
+              res.action === 'pull'
+                ? 'Đã tự động kết nối và kéo toàn bộ tiến độ học mới nhất về máy này!'
+                : res.action === 'conflict'
+                  ? 'Đã kết nối nhưng máy này đang có dữ liệu khác — hãy chọn bản muốn giữ ở thông báo bên dưới.'
+                  : 'Đã tự động kết nối đồng bộ Cloudflare D1 thành công!'
+            );
+          } else if (res?.error) {
+            setSyncShareNotice(`Không thể kết nối đồng bộ từ link: ${res.error}`);
+          }
+        });
+      }
     };
 
-    applyHashKey();
-    window.addEventListener('hashchange', applyHashKey);
-    return () => window.removeEventListener('hashchange', applyHashKey);
+    applyHashParams();
+    window.addEventListener('hashchange', applyHashParams);
+    return () => window.removeEventListener('hashchange', applyHashParams);
   }, []);
 
   useEffect(() => {
@@ -131,6 +550,165 @@ export default function App() {
     const timer = setTimeout(() => setShareKeyNotice(false), 8000);
     return () => clearTimeout(timer);
   }, [shareKeyNotice]);
+
+  useEffect(() => {
+    if (!syncShareNotice) return undefined;
+    const timer = setTimeout(() => setSyncShareNotice(''), 10000);
+    return () => clearTimeout(timer);
+  }, [syncShareNotice]);
+
+  // Initial pull on app load when cloud sync is enabled
+  useEffect(() => {
+    const cfg = syncConfigRef.current;
+    if (cfg.enabled && getEffectiveSyncApiUrl(cfg) && cfg.syncCode && !hasInitialPullCompletedRef.current) {
+      runSyncRef.current?.({ mode: 'auto' });
+    }
+  }, []);
+
+  // Debounced auto-push (~2.5s) after local study changes + fetchLater safety net
+  useEffect(() => {
+    if (!syncMountedRef.current) {
+      syncMountedRef.current = true;
+      return;
+    }
+    if (isApplyingRemoteRef.current) {
+      isApplyingRemoteRef.current = false;
+      return;
+    }
+    const cfg = syncConfigRef.current;
+    const apiUrl = getEffectiveSyncApiUrl(cfg);
+    if (!cfg.enabled || !apiUrl || !cfg.syncCode) return;
+
+    const digest = serializeSyncState(appState);
+    if (digest === cfg.lastSyncedDigest) return;
+
+    const nextCfg = { ...cfg, localUpdatedAt: Date.now() };
+    syncConfigRef.current = nextCfg;
+    saveSyncConfig(nextCfg);
+
+    if (!hasInitialPullCompletedRef.current || syncConflictRef.current) return;
+
+    cancelPendingSyncTimer();
+    pendingFlushStateRef.current = appState;
+    fetchLaterControllerRef.current = scheduleDeferredPush(apiUrl, cfg.syncCode, appState, {
+      expectedVersion: cfg.lastSyncedVersion || 0,
+      expectedUpdatedAt: cfg.lastSyncedRemoteUpdatedAt || 0,
+    });
+    syncDebounceTimerRef.current = setTimeout(() => {
+      syncDebounceTimerRef.current = null;
+      pendingFlushStateRef.current = null;
+      abortDeferredPush();
+      runSyncRef.current?.({ mode: 'push' });
+    }, 2500);
+  }, [appState]);
+
+  // Pull on tab resume (visibilitychange, focus, online); flush pending edits silently on hide/pagehide
+  useEffect(() => {
+    const MIN_RESUME_SYNC_INTERVAL_MS = 4000;
+
+    const flushPendingOnLeave = () => {
+      const cfg = syncConfigRef.current;
+      const apiUrl = getEffectiveSyncApiUrl(cfg);
+      const pendingState = pendingFlushStateRef.current;
+      if (
+        !pendingState ||
+        !syncDebounceTimerRef.current ||
+        !cfg.enabled ||
+        !apiUrl ||
+        !cfg.syncCode ||
+        syncConflictRef.current ||
+        syncInFlightRef.current
+      ) {
+        return;
+      }
+      cancelPendingSyncTimer();
+      const digest = serializeSyncState(pendingState);
+      pushRemoteProgress(
+        apiUrl,
+        cfg.syncCode,
+        pendingState,
+        {
+          expectedVersion: cfg.lastSyncedVersion || 0,
+          expectedUpdatedAt: cfg.lastSyncedRemoteUpdatedAt || 0,
+          force: false,
+          allowKeepalive: true,
+        },
+        fetch
+      ).then((res) => {
+        if (res?.ok) {
+          const now = Date.now();
+          persistSyncConfig({
+            ...syncConfigRef.current,
+            userId: res.userId || syncConfigRef.current.userId || '',
+            lastSyncedAt: now,
+            lastSyncedVersion: res.version,
+            lastSyncedRemoteUpdatedAt: res.updatedAt,
+            lastSyncedDigest: digest,
+            localUpdatedAt: res.updatedAt,
+          });
+          lastAutoPullAtRef.current = now;
+          setSyncStatus({
+            phase: 'synced',
+            message: `Đã đồng bộ lên đám mây lúc ${formatSyncTime(now)}`,
+            conflict: null,
+          });
+        } else if (res?.conflict && res.remote?.state) {
+          if (serializeSyncState(res.remote.state) !== digest) {
+            setConflictState(res.remote, syncConfigRef.current);
+          }
+        }
+      });
+    };
+
+    const triggerResumeSync = ({ bypassCooldown = false } = {}) => {
+      const cfg = syncConfigRef.current;
+      const apiUrl = getEffectiveSyncApiUrl(cfg);
+      if (!cfg.enabled || !apiUrl || !cfg.syncCode || syncConflictRef.current || syncInFlightRef.current) {
+        return;
+      }
+      const hasLocalUnsynced =
+        Boolean(pendingFlushStateRef.current) ||
+        (cfg.lastSyncedDigest && serializeSyncState(appStateRef.current) !== cfg.lastSyncedDigest);
+      if (
+        !bypassCooldown &&
+        !hasLocalUnsynced &&
+        Date.now() - lastAutoPullAtRef.current < MIN_RESUME_SYNC_INTERVAL_MS
+      ) {
+        return;
+      }
+      runSyncRef.current?.({ mode: 'auto' });
+    };
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'hidden') {
+        flushPendingOnLeave();
+      } else if (document.visibilityState === 'visible') {
+        triggerResumeSync();
+      }
+    };
+
+    const handleFocus = () => {
+      if (document.visibilityState === 'visible') {
+        triggerResumeSync();
+      }
+    };
+
+    const handleOnline = () => {
+      triggerResumeSync({ bypassCooldown: true });
+    };
+
+    document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('focus', handleFocus);
+    window.addEventListener('pagehide', flushPendingOnLeave);
+    window.addEventListener('online', handleOnline);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('focus', handleFocus);
+      window.removeEventListener('pagehide', flushPendingOnLeave);
+      window.removeEventListener('online', handleOnline);
+      cancelPendingSyncTimer();
+    };
+  }, []);
 
   // Active minute tracking while studying in vocab/grammar/listening tabs
   useEffect(() => {
@@ -873,6 +1451,35 @@ export default function App() {
               <Flame className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
               {displayStreak}
             </span>
+            {syncStatus.phase !== 'off' && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (syncStatus.phase === 'conflict' || syncStatus.phase === 'error') {
+                    setActiveTab('settings');
+                  } else {
+                    runCloudSync();
+                  }
+                }}
+                title={syncStatus.message || 'Đồng bộ đám mây'}
+                aria-label={syncStatus.message || 'Đồng bộ đám mây'}
+                className={`flex h-9 w-9 items-center justify-center rounded-xl border transition ${
+                  syncStatus.phase === 'conflict' || syncStatus.phase === 'error'
+                    ? 'border-amber-300 bg-amber-50 text-amber-700'
+                    : syncStatus.phase === 'synced'
+                      ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                      : 'border-slate-200 bg-slate-50 text-slate-600'
+                }`}
+              >
+                {syncStatus.phase === 'syncing' ? (
+                  <RefreshCw className="h-4 w-4 animate-spin text-blue-600" aria-hidden="true" />
+                ) : syncStatus.phase === 'conflict' || syncStatus.phase === 'error' ? (
+                  <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Cloud className="h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
+            )}
             <button
               type="button"
               onClick={toggleSound}
@@ -911,6 +1518,45 @@ export default function App() {
               <Flame className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
               {displayStreak} ngày
             </span>
+            {syncStatus.phase !== 'off' && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (syncStatus.phase === 'conflict' || syncStatus.phase === 'error') {
+                    setActiveTab('settings');
+                  } else {
+                    runCloudSync();
+                  }
+                }}
+                title={syncStatus.message || 'Đồng bộ đám mây'}
+                className={`inline-flex h-8 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-semibold transition ${
+                  syncStatus.phase === 'conflict' || syncStatus.phase === 'error'
+                    ? 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100'
+                    : syncStatus.phase === 'synced'
+                      ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                      : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                }`}
+              >
+                {syncStatus.phase === 'syncing' ? (
+                  <RefreshCw className="h-3.5 w-3.5 animate-spin text-blue-600" aria-hidden="true" />
+                ) : syncStatus.phase === 'conflict' || syncStatus.phase === 'error' ? (
+                  <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
+                ) : (
+                  <Cloud className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+                <span>
+                  {syncStatus.phase === 'syncing'
+                    ? 'Đang đồng bộ'
+                    : syncStatus.phase === 'conflict'
+                      ? 'Cần chọn bản'
+                      : syncStatus.phase === 'error'
+                        ? 'Lỗi đồng bộ'
+                        : syncConfig.lastSyncedAt
+                          ? `Đồng bộ ${formatSyncTime(syncConfig.lastSyncedAt)}`
+                          : 'Đồng bộ'}
+                </span>
+              </button>
+            )}
             <button
               type="button"
               onClick={toggleSound}
@@ -962,6 +1608,55 @@ export default function App() {
               >
                 <X className="h-4 w-4" />
               </button>
+            </div>
+          )}
+
+          {syncShareNotice && (
+            <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm font-medium text-blue-900 shadow-sm">
+              <div className="flex items-center gap-2.5">
+                <Cloud className="h-5 w-5 shrink-0 text-blue-600" />
+                <span>{syncShareNotice}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSyncShareNotice('')}
+                aria-label="Đóng thông báo"
+                className="rounded-lg p-1 text-blue-700 hover:bg-blue-100"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          )}
+
+          {syncStatus.phase === 'conflict' && syncStatus.conflict && (
+            <div className="mb-4 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 shadow-sm">
+              <div className="flex items-start gap-2.5">
+                <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+                <div className="min-w-0 flex-1">
+                  <p className="font-bold">Phát hiện dữ liệu khác nhau giữa máy này và đám mây</p>
+                  <p className="mt-1 text-xs leading-relaxed text-amber-900 sm:text-sm">
+                    Bản trên đám mây{syncStatus.conflict.remoteVersion > 0 ? ` (v${syncStatus.conflict.remoteVersion})` : ''} sửa lúc{' '}
+                    <strong>{formatSyncDateTime(syncStatus.conflict.remoteUpdatedAt)}</strong> • Bản trên máy này sửa lúc{' '}
+                    <strong>{formatSyncDateTime(syncStatus.conflict.localUpdatedAt)}</strong>. Chọn bản bạn muốn giữ để tiếp tục tự đồng bộ:
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleResolveSyncConflict('pull')}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-700 sm:text-sm"
+                    >
+                      Lấy bản đám mây
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleResolveSyncConflict('push')}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-amber-400 bg-white px-3.5 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-100 sm:text-sm"
+                    >
+                      Giữ bản máy này &amp; đẩy lên
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
           )}
 
@@ -1106,12 +1801,29 @@ export default function App() {
                 }))
               }
               onRestoreState={(newState) => setAppState(newState)}
-              onResetProgress={() =>
-                setAppState((prev) => ({
+              onResetProgress={() => {
+                const nextState = {
                   ...getDefaultState(),
-                  settings: prev.settings,
-                }))
-              }
+                  settings: appStateRef.current.settings,
+                };
+                appStateRef.current = nextState;
+                setAppState(nextState);
+                if (
+                  syncConfigRef.current.enabled &&
+                  getEffectiveSyncApiUrl(syncConfigRef.current) &&
+                  syncConfigRef.current.syncCode
+                ) {
+                  runCloudSync({ forceMode: 'push', stateOverride: nextState });
+                }
+              }}
+              syncConfig={syncConfig}
+              syncStatus={syncStatus}
+              onSaveSyncDraft={handleSaveSyncDraft}
+              onConnectCloudSync={handleConnectCloudSync}
+              onSyncNow={() => runCloudSync({ mode: 'auto' })}
+              onForcePullSync={() => runCloudSync({ forceMode: 'pull' })}
+              onForcePushSync={() => runCloudSync({ forceMode: 'push' })}
+              onDisconnectCloudSync={handleDisconnectCloudSync}
               onDeleteNote={(noteId) =>
                 setAppState((prev) => ({
                   ...prev,

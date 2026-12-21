@@ -1,0 +1,3 @@
+# Sao chép thành file .dev.vars (đã được .gitignore chặn) khi muốn chạy thử cục bộ bằng `npx wrangler dev`
+SYNC_CODE_USER1=thay-bang-ma-bi-mat-ngau-nhien-cua-ban
+SYNC_CODE_USER2=thay-bang-ma-bi-mat-ngau-nhien-cua-ban-ban
